@@ -61,3 +61,27 @@ Verificado con lectura completa por bloques (frontend, backend, cadena/estilos/d
 6. **Flujos CEX** (Libro & Ballenas): saldo vivo de direcciones etiquetadas como exchanges, Δ sesión y Δ ~1h por muestreo de 60 s, con alerta (toast + señal) si mueven ≥ $1,000 o ≥ 0.5%.
 
 Verificado con clics reales en Edge (DevTools): gráfico de predicciones dibuja, gauge de fragilidad 57/100 “DELICADO”, minería en vivo (#1.212.195, recompensa 5M, emisión ≈4.29B NEX/día), eventos con cuenta atrás, calculadora con P&L y slippage correctos.
+
+## 🔒 Endurecimiento de seguridad — segunda pasada (14-dic-2026)
+
+Objetivo: que nadie pueda robar información (claves IA, tokens Telegram/Discord/WhatsApp, memoria) ni usar tu máquina como proxy, sin romper ninguna función. Todo verificado con batería de 34 pruebas HTTP + clics reales en Edge (0 violaciones CSP, 0 errores JS).
+
+**Servidor (`server.py`)**
+1. **CORS cerrado:** fuera `Access-Control-Allow-Origin: *`. Solo se responde con CORS al origen exacto del propio dashboard (`127.0.0.1:8765` / `localhost:8765`). Una web pública ya no puede *leer* ninguna respuesta del servidor local.
+2. **Origen exacto en toda `/api/*`:** antes bastaba ser "cualquier puerto localhost"; ahora Origin/Referer deben coincidir con el puerto del dashboard (otra app local en otro puerto = 403). `OPTIONS` restringido igual.
+3. **Anti DNS-rebinding:** el header `Host` debe ser `127.0.0.1:8765`/`localhost:8765` en TODA petición (GET/POST/OPTIONS). Un dominio malicioso que reapunte a 127.0.0.1 recibe 403.
+4. **Secretos enmascarados:** `GET /api/ai/keys`, `/api/wa-config` y `/api/daily-config` ya no devuelven valores reales: devuelven máscara + mapa `_set` de presencia. El servidor sigue usando las claves guardadas al actuar (fallback), así que el Consejo/Oráculo/TTS funcionan igual. Un POST con la máscara conserva el secreto (nunca lo sobrescribe con `•••`); cadena vacía = borrar a propósito.
+5. **Estáticos por whitelist:** solo se sirven extensiones de presentación (html/css/js/img/fuentes/md/txt) y `LICENSE`. Vetados: `data_nexatag/` (también con `\` o `%5c`), `.git/`, dotfiles, `__pycache__`, traversal `../`, `.py/.bat/.json` sueltos y listados de directorio — todos 403.
+6. **Proxy anti-SSRF completo:** además del host https permitido, se rechazan userinfo (`host@evil`) y puertos ≠443; los redirects solo pueden saltar entre hosts permitidos (nada de redirects a IPs internas/metadata); respuestas acotadas a 2 MB.
+7. **Descargas acotadas en todo el backend:** IA 4 MB, TTS 16 MB, GitLab/Telegram/proxy 2 MB, SSE 1 MB (antes `resp.read()` sin límite = DoS de RAM).
+8. **`baseUrl` personal vetado:** OpenAI-compatible solo HTTPS público (bloqueados loopback, LAN `*.local/.lan/.home`, IPs privadas/link-local/reservadas como 169.254.169.254); Ollama solo loopback. Webhook de Discord solo `discord.com|discordapp.com/api/webhooks/...`; token de Telegram con formato validado antes de ir en la URL.
+9. **Límites de abuso:** POST ≤ 2 MB (413, con drenaje limpio), rate-limit por endpoint (proxy 600/min; IA/TTS 30/min; rutina diaria y envíos 20/min; escrituras de config 120/min; resto POST 300/min → 429).
+10. **Cabeceras:** CSP estricta (header + meta para modo `file://`), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy` sin cámara/micro/geo/pagos, `Cache-Control: no-store` (ya estaba). Errores del proxy/IA sin filtrar claves ni URLs internas.
+
+**Frontend (`js/app.js`, `js/livechain.js`, `index.html`)**
+11. **`safeUrl()` en todo enlace con datos remotos** (tickers, foro, noticias, GitLab, tokens on-chain, eventos descubiertos…): solo `http/https`; un `javascript:` remoto ya no puede ejecutarse al hacer clic.
+12. **Claves fuera de `localStorage` en modo servidor:** la copia espejo se elimina al sincronizar; el navegador solo conoce la *presencia* (`_set`). Los inputs quedan vacíos con aviso "guardada en el servidor ✓". En modo `file://` (sin servidor) se mantiene la persistencia local como único almacén.
+13. **Inputs de secretos** con `type=password` + `autocomplete="off"` (ya estaban enmascarados).
+14. **Cero handlers inline** (el `onerror` de noticias y el `onsubmit` del formulario de plantillas pasaron a listeners): la CSP de scripts es `'self'` + CDNs conocidos, sin `'unsafe-inline'` ni `'unsafe-eval'`.
+
+**Riesgo residual (honesto):** un proceso malicioso ya corriendo *como tu usuario de Windows* podría leer `data_nexatag/*.json` directamente — ningún software local puede evitar eso sin cifrado con clave externa (que rompería el uso normal). Defensas razonables: disco cifrado (BitLocker), no compartir la carpeta, y rotar el token de GitHub que se mostró en una sesión anterior (GitHub → Settings → Developer settings → Personal access tokens).

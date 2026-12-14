@@ -7,6 +7,7 @@
 var CFG = window.NEXA_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); };
+function safeUrl(u){ try{ var x=new URL(String(u==null?"":u), window.location.href); return (x.protocol==="http:"||x.protocol==="https:") ? x.href : "#"; }catch(e){ return "#"; } }
 var SAT = 100;
 var EXPLORER = CFG.explorer || "https://explorer.nexa.org";
 
@@ -450,7 +451,7 @@ function renderFeed(){
     ev.isNew = false;
     var link = ev.txid
       ? "<a href='"+EXPLORER+"/tx/"+esc(ev.txid)+"' target='_blank' rel='noopener' class='mono'>"+esc(shortHash(ev.txid))+" ↗</a>"
-      : (ev.url ? "<a href='"+esc(ev.url)+"' target='_blank' rel='noopener' class='mono'>ver ↗</a>" : "<span class='mono small'>vivo</span>");
+      : (ev.url ? "<a href='"+esc(safeUrl(ev.url))+"' target='_blank' rel='noopener' class='mono'>ver ↗</a>" : "<span class='mono small'>vivo</span>");
     return "<tr"+cls+">"+
       "<td class='mono small'>"+fmtDateTime(ev.at)+"</td>"+
       "<td><span class='ek k-"+ev.kind+"'>"+esc(ev.badge)+"</span></td>"+
@@ -722,7 +723,7 @@ function addTemplateFromUI(){
 function renderContractCatalog(){
   var box=$("contractCatalogBox"); if(!box) return;
   box.innerHTML=(CFG.contractCatalog||[]).map(function(c){
-    return "<div class='feat' style='padding:9px 11px'><h3 style='font-size:12px'>"+esc(c.name)+"</h3><p style='font-size:11px'>"+esc(c.desc)+" <a href='"+esc(c.url)+"' target='_blank' rel='noopener'>ver ↗</a></p></div>";
+    return "<div class='feat' style='padding:9px 11px'><h3 style='font-size:12px'>"+esc(c.name)+"</h3><p style='font-size:11px'>"+esc(c.desc)+" <a href='"+esc(safeUrl(c.url))+"' target='_blank' rel='noopener'>ver ↗</a></p></div>";
   }).join("");
 }
 
@@ -819,7 +820,7 @@ function refreshTokenGenesis(){
       if(!info) return;
       var row=tb.rows[idx]; if(!row) return;
       if(row.cells[3] && info.document_url){
-        row.cells[3].innerHTML=esc(tk.supply)+"<div><a href='"+esc(info.document_url)+"' target='_blank' rel='noopener'>doc ↗</a> · h"+fmtInt(info.height||0)+"</div>";
+        row.cells[3].innerHTML=esc(tk.supply)+"<div><a href='"+esc(safeUrl(info.document_url))+"' target='_blank' rel='noopener'>doc ↗</a> · h"+fmtInt(info.height||0)+"</div>";
       }
     }).catch(function(){});
   });
@@ -883,6 +884,7 @@ function bindUI(){
     b.classList.add("active"); S.filter=b.getAttribute("data-flt")||"all"; renderFeed();
   });
   var add=$("tplAdd"); if(add) add.addEventListener("click", addTemplateFromUI);
+  var tplForm=$("tplForm"); if(tplForm) tplForm.addEventListener("submit", function(e){ e.preventDefault(); addTemplateFromUI(); });
   var inp=$("tplInput"); if(inp) inp.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); addTemplateFromUI(); } });
   var tb=$("tplBody");
   if(tb) tb.addEventListener("click", function(e){

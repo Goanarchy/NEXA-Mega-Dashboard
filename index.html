@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://s3.tradingview.com https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://i.ytimg.com https://coin-images.coingecko.com https://forum.nexa.org; media-src 'self' blob:; connect-src 'self' https://api.mexc.com https://api.coingecko.com https://api.coinmarketcap.com https://forum.nexa.org https://gitlab.com https://www.youtube.com https://news.google.com https://www.reddit.com https://old.reddit.com https://t.me https://api.callmebot.com https://electrum.nexa.org:* wss://wbs-api.mexc.com wss://electrum.nexa.org:* wss://rostrum.nexa.org:*; worker-src 'self'; frame-src https://www.tradingview.com https://s3.tradingview.com https://s.tradingview.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>NexaTag · Master Dashboard $NEXA</title>
 <link rel="icon" href="https://coin-images.coingecko.com/coins/images/28729/large/nexa_logo_200x200.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -267,7 +268,7 @@
               </table>
             </div>
             <div id="tplDetail"><div class="evt empty">👆 Haz clic en cualquier contrato arriba para abrir su detalle en vivo.</div></div>
-            <form class="frow mt14" id="tplForm" onsubmit="return false">
+            <form class="frow mt14" id="tplForm">
               <div><label>Nombre / etiqueta</label><input id="tplNameInput" type="text" placeholder="Ej. TokaDex / SimpleEscrow"></div>
               <div><label>Hash plantilla (40/64 hex) o dirección nexa:…</label><input id="tplInput" type="text" spellcheck="false" placeholder="92f19350444fcfc584b30b03c6780926b4d6ce48"></div>
             </form>
@@ -403,7 +404,7 @@
               </div>
               <div class="ai-expert-chip">🎯 Mi expertiz: <b>Ecosistema Nexa, GitLab, Foro, Redes y Catalizadores</b> · Observadora estratégica</div>
               <div class="ai-key-row">
-                <input type="password" id="aiKeyGemini" placeholder="Clave API de Google Gemini (AQ... o AIza...)">
+                <input type="password" autocomplete="off" id="aiKeyGemini" placeholder="Clave API de Google Gemini (AQ... o AIza...)">
                 <button type="button" class="mini-btn" data-run-ai="gemini">▶ Analizar</button>
               </div>
               <textarea class="ai-textarea" id="aiOutGemini" readonly placeholder="Pulsa ▶ Analizar (o Invocar Consejo) para escuchar la tesis fundamentada de Iris Solís sobre el ecosistema y el mercado de Nexa."></textarea>
@@ -442,7 +443,7 @@
                   <option value="nvidia/nemotron-3.5-lightning-30b-a3b">Nemotron 3.5 Lightning (30B)</option>
                   <option value="nvidia/nemotron-3-ultra-550b-a55b">Nemotron-3 Ultra (550B Thinking)</option>
                 </select>
-                <input type="password" id="aiKeyNvidia" placeholder="Clave NVIDIA NIM (nvapi-...)">
+                <input type="password" autocomplete="off" id="aiKeyNvidia" placeholder="Clave NVIDIA NIM (nvapi-...)">
                 <button type="button" class="mini-btn" data-run-ai="nvidia">▶ Analizar</button>
               </div>
               <textarea class="ai-textarea" id="aiOutNvidia" readonly placeholder="Pulsa ▶ Analizar para leer la tesis analítica de Soren Kael sobre volatilidad, patrones MTF y confluencias on-chain."></textarea>
@@ -476,7 +477,7 @@
               </div>
               <div class="ai-expert-chip">🎯 Mi expertiz: <b>Tape Reading, Ballenas MEXC &amp; Trampas de Liquidez</b> · Directo e incisivo</div>
               <div class="ai-key-row">
-                <input type="password" id="aiKeyGroq" placeholder="Clave API de Groq (gsk_...)">
+                <input type="password" autocomplete="off" id="aiKeyGroq" placeholder="Clave API de Groq (gsk_...)">
                 <button type="button" class="mini-btn" data-run-ai="groq">▶ Analizar</button>
               </div>
               <textarea class="ai-textarea" id="aiOutGroq" readonly placeholder="Pulsa ▶ Analizar para obtener la lectura directa de Dante Vex sobre el flujo agresor, ballenas y orden real del libro."></textarea>
@@ -510,7 +511,7 @@
               </div>
               <div class="ai-expert-chip">🎯 Mi expertiz: <b>Fases Wyckoff, Ciclos Halving &amp; Correlación BTC</b> · Serena y metódica</div>
               <div class="ai-key-row">
-                <input type="password" id="aiKeyGroq_qwen" placeholder="Clave Groq para Qwen 3.8 (usa la clave Groq arriba si está vacía)">
+                <input type="password" autocomplete="off" id="aiKeyGroq_qwen" placeholder="Clave Groq para Qwen 3.8 (usa la clave Groq arriba si está vacía)">
                 <button type="button" class="mini-btn" data-run-ai="groq_qwen">▶ Analizar</button>
               </div>
               <textarea class="ai-textarea" id="aiOutGroq_qwen" readonly placeholder="Pulsa ▶ Analizar para leer la tesis de Lin Mei sobre la fase Wyckoff actual, emisión PoW y contexto Bitcoin/macro."></textarea>
@@ -544,7 +545,7 @@
               </div>
               <div class="ai-expert-chip">🎯 Mi expertiz: <b>Tesis Contrarian, Debilidades &amp; Asimetría Riesgo/Beneficio</b> · Crítica e implacable</div>
               <div class="ai-key-row">
-                <input type="password" id="aiKeyOpenrouter" placeholder="Clave API de OpenRouter (sk-or-v1-...)">
+                <input type="password" autocomplete="off" id="aiKeyOpenrouter" placeholder="Clave API de OpenRouter (sk-or-v1-...)">
                 <button type="button" class="mini-btn" data-run-ai="openrouter">▶ Analizar</button>
               </div>
               <textarea class="ai-textarea" id="aiOutOpenrouter" readonly placeholder="Pulsa ▶ Analizar para conocer la contra-tesis de Nyx Sterling y los riesgos ocultos o divergencias que el mercado subestima."></textarea>
@@ -587,7 +588,7 @@
                   <option value="sambanova|gpt-oss-120b">SambaNova · GPT-OSS 120B (requiere cuenta activa)</option>
                   <option value="mistral|mistral-medium-2604">Mistral Directa (requiere presupuesto en console.mistral.ai)</option>
                 </select>
-                <input type="password" id="aiKeyOracle" placeholder="Clave opcional dedicada (toma automáticamente la clave del motor seleccionado)">
+                <input type="password" autocomplete="off" id="aiKeyOracle" placeholder="Clave opcional dedicada (toma automáticamente la clave del motor seleccionado)">
                 <button type="button" class="btn" id="btnRunOracle" disabled>🔒 Invocar al Oráculo (0/6)</button>
                 <button type="button" class="mini-btn" id="btnRunOracleLocal" disabled title="Síntesis determinista local cuando los 6 del Consejo estén listos">⚡ Síntesis Local</button>
               </div>
@@ -1058,7 +1059,7 @@
             </details>
 
             <div class="frow">
-              <div><label for="tgToken">Token de Bot Telegram (@BotFather)</label><input id="tgToken" type="password" placeholder="123456789:AA..."></div>
+              <div><label for="tgToken">Token de Bot Telegram (@BotFather)</label><input id="tgToken" type="password" autocomplete="off" placeholder="123456789:AA..."></div>
               <div>
                 <label>Chat ID del Grupo Telegram (ej. -1001234567890)</label>
                 <div style="display:flex; gap:6px; align-items:center">
@@ -1068,12 +1069,12 @@
               </div>
             </div>
             <div class="frow mt8">
-              <div><label for="dcWebhook">Discord Webhook URL del grupo (opcional)</label><input id="dcWebhook" type="password" placeholder="https://discord.com/api/webhooks/..."></div>
+              <div><label for="dcWebhook">Discord Webhook URL del grupo (opcional)</label><input id="dcWebhook" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/..."></div>
               <div><label>Hora envío diario (Consejo + Oráculo Arte &amp; Audio)</label><input id="dailyTime" type="time" value="20:00"></div>
             </div>
             <div class="frow mt8">
               <div><label>WhatsApp personal CallMeBot (solo texto opcional, ej. +573001234567)</label><input id="waPhone" type="tel" placeholder="+57 300 123 4567"></div>
-              <div><label for="waKey">APIKEY CallMeBot personal (opcional)</label><input id="waKey" type="password" spellcheck="false" placeholder="Tu APIKEY de CallMeBot"></div>
+              <div><label for="waKey">APIKEY CallMeBot personal (opcional)</label><input id="waKey" type="password" autocomplete="off" spellcheck="false" placeholder="Tu APIKEY de CallMeBot"></div>
             </div>
 
             <div class="mt8" style="display:flex; flex-wrap:wrap; gap:14px">

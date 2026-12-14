@@ -829,12 +829,14 @@ def _multipart_post(url: str, fields: dict, file_field: str, file_path: str, mim
         },
     )
     with urllib.request.urlopen(req, timeout=30) as resp:
-        return resp.status, resp.read().decode("utf-8", "ignore")
+        return resp.status, resp.read(1_000_001).decode("utf-8", "ignore")
 
 
 def deliver_daily_outputs(daily_cfg: dict, art_png: str, oracle_mp3: str, pkt: dict, oracle_text: str, oracle_sema: dict):
     results = {"telegramPhoto": None, "telegramAudio": None, "discord": None}
     tg_tok = (daily_cfg.get("tgToken") or "").strip()
+    if tg_tok and not re.fullmatch(r"[0-9A-Za-z:_-]{10,160}", tg_tok):
+        tg_tok = ""
     tg_chat = (daily_cfg.get("tgChatId") or "").strip()
     caption = (
         f"🎨 Análisis Integral Diario $NEXA ({pkt['dateStr']})\n"
@@ -861,6 +863,15 @@ def deliver_daily_outputs(daily_cfg: dict, art_png: str, oracle_mp3: str, pkt: d
                 results["telegramAudio"] = f"ERR: {exc}"
 
     dc_url = (daily_cfg.get("discordWebhook") or "").strip()
+    try:
+        _dp = urllib.parse.urlparse(dc_url)
+        _dc_ok = (_dp.scheme == "https"
+                  and (_dp.hostname or "").lower() in ("discord.com", "canary.discord.com", "ptb.discord.com", "discordapp.com", "canary.discordapp.com", "ptb.discordapp.com")
+                  and not _dp.username and not _dp.password and "/webhooks/" in _dp.path)
+    except Exception:
+        _dc_ok = False
+    if dc_url and not _dc_ok:
+        dc_url = ""
     if dc_url:
         try:
             if art_png and os.path.exists(art_png):

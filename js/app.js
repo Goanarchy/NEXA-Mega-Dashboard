@@ -4,6 +4,8 @@
   var CFG = window.NEXA_CONFIG;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  /* Enlaces remotos: SOLO http/https (bloquea javascript:/data: en hrefs de datos externos). */
+  function safeUrl(u) { try { var x = new URL(String(u == null ? "" : u), window.location.href); return (x.protocol === "http:" || x.protocol === "https:") ? x.href : "#"; } catch (e) { return "#"; } }
   function safe(fn) { try { fn(); } catch (e) { if (window.console) console.warn("NexaTag safe:", e && e.message); } }
 
   /* ============ formato ============ */
@@ -1531,7 +1533,7 @@
   function renderExchanges() {
     var tb = $("exchBody"); if (!tb) return;
     tb.innerHTML = state.tickers.map(function (t) {
-      return "<tr><td><a href='" + esc(t.url) + "' target='_blank' rel='noopener'><b>" + esc(t.exchange) + "</b></a><div class='small mono'>" + esc(t.pair) + "</div></td>" +
+      return "<tr><td><a href='" + esc(safeUrl(t.url)) + "' target='_blank' rel='noopener'><b>" + esc(t.exchange) + "</b></a><div class='small mono'>" + esc(t.pair) + "</div></td>" +
         "<td class='num'>" + fmtPrice(t.price) + "</td><td class='num'>" + (t.spreadPct != null ? t.spreadPct.toFixed(2) + "%" : "—") + "</td>" +
         "<td class='num'>" + fmtUsd(t.volUsd) + "<div class='small'>" + (t.volPct != null ? t.volPct + "%" : "") + "</div></td>" +
         "<td class='num small'>↑" + fmtUsd(t.depthUpUsd) + "<br>↓" + fmtUsd(t.depthDownUsd) + "</td></tr>";
@@ -1627,6 +1629,18 @@
   ].join("\n");
 
   var aiKeys = lsGet("nexatag_ai_keys_v1", { gemini: "", nvidia: "", nvidiaModel: "nvidia/nemotron-3.5-super-vl-120b-a12b", groq: "", groq_qwen: "", openrouter: "", oracle: "", oracleModel: "nvidia|nvidia/nemotron-3-ultra-550b-a55b" });
+  var SECRET_MASK_JS = "••••••••••";
+  var serverHasKey = {}; /* presencia de claves guardadas SOLO en el servidor (el GET ya no devuelve los valores) */
+  function persistAiKeys() {
+    if (state.proxyOk) { try { localStorage.removeItem("nexatag_ai_keys_v1"); } catch (e) { } }
+    else lsSet("nexatag_ai_keys_v1", aiKeys);
+  }
+  function aiKeyPayload() {
+    var out = {};
+    Object.keys(aiKeys).forEach(function (k) { out[k] = aiKeys[k]; });
+    Object.keys(serverHasKey).forEach(function (p) { if (serverHasKey[p] && !String(out[p] || "").trim()) out[p] = SECRET_MASK_JS; });
+    return out;
+  }
   if (!aiKeys.oracleModel || /^(github|cerebras|sambanova)\|/.test(aiKeys.oracleModel)) aiKeys.oracleModel = "nvidia|nvidia/nemotron-3-ultra-550b-a55b";
   if (!aiKeys.nvidiaModel || aiKeys.nvidiaModel === "mistralai/mistral-large-4-1t-a52b" || aiKeys.nvidiaModel === "moonshotai/kimi-k3.1-pro") aiKeys.nvidiaModel = "nvidia/nemotron-3.5-super-vl-120b-a12b";
   var aiMemory = lsGet("nexatag_ai_mem_v1", { local: [], gemini: [], nvidia: [], groq: [], groq_qwen: [], openrouter: [], oracle: [] });
@@ -1728,15 +1742,17 @@
     ["Gemini", "Nvidia", "Groq", "Groq_qwen", "Openrouter", "Oracle"].forEach(function (cap) {
       var low = cap.toLowerCase(), inp = $("aiKey" + cap), badge = $("aiBadge" + cap);
       var effectiveVal = aiKeys[low] || (low === "groq_qwen" ? aiKeys.groq : "");
+      var hasKey = !!effectiveVal || !!serverHasKey[low] || (low === "groq_qwen" && !!serverHasKey.groq);
       if (inp && effectiveVal) { inp.value = effectiveVal; }
-      if (badge && effectiveVal && (badge.textContent === "LISTA PARA KEY" || badge.textContent === "LISTO")) {
+      if (inp && hasKey && !effectiveVal) inp.placeholder = "Clave guardada en el servidor ✓ — pega una nueva para reemplazarla";
+      if (badge && hasKey && (badge.textContent === "LISTA PARA KEY" || badge.textContent === "LISTO")) {
         badge.textContent = "KEY CARGADA ✓";
       }
     });
   }
   function saveServerAiKeys() {
     if (!state.proxyOk) return;
-    fetch("/api/ai/keys", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aiKeys) }).catch(function () { });
+    fetch("/api/ai/keys", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aiKeyPayload()) }).catch(function () { });
   }
   var _keysSaveTimer = null;
   function saveServerAiKeysSoon() {
@@ -1748,11 +1764,17 @@
     if (!state.proxyOk) return Promise.resolve();
     return fetch("/api/ai/keys").then(function (r) { return r.ok ? r.json() : null; }).then(function (k) {
       if (k && typeof k === "object") {
+        if (k._set && typeof k._set === "object") Object.keys(k._set).forEach(function (p) { serverHasKey[p] = !!k._set[p]; });
         ["gemini", "nvidia", "groq", "groq_qwen", "openrouter", "sambanova", "mistral", "oracle"].forEach(function (p) {
-          if (k[p] && !aiKeys[p]) aiKeys[p] = k[p];
+          if (k[p] && k[p] !== SECRET_MASK_JS && !aiKeys[p]) aiKeys[p] = k[p];
+          else if (k[p] === SECRET_MASK_JS) serverHasKey[p] = true;
         });
+        if (k.nvidiaModel) aiKeys.nvidiaModel = k.nvidiaModel;
+        if (k.oracleModel) aiKeys.oracleModel = k.oracleModel;
         if (!aiKeys.groq_qwen && aiKeys.groq) aiKeys.groq_qwen = aiKeys.groq;
-        lsSet("nexatag_ai_keys_v1", aiKeys);
+        persistAiKeys();
+        if ($("nvidiaModel") && aiKeys.nvidiaModel) $("nvidiaModel").value = aiKeys.nvidiaModel;
+        if ($("oracleModel") && aiKeys.oracleModel) $("oracleModel").value = aiKeys.oracleModel;
         applyAiKeyInputs();
       }
     }).catch(function () { });
@@ -2025,10 +2047,12 @@
     var out = $("aiOut" + cap), badge = $("aiBadge" + cap), predEl = $("aiPred" + cap), keyEl = $("aiKey" + cap);
     var persona = CHARACTER_META[provider] || { name: cap, role: "Analista IA", expertise: "Análisis cripto" };
     var key = (keyEl ? keyEl.value.trim() : "") || aiKeys[provider] || (provider === "groq_qwen" ? aiKeys.groq : "") || "";
-    if (!key) { toast("Falta clave API", "Pega la clave API de " + persona.name + " para ejecutar su análisis."); return Promise.resolve(false); }
+    var serverHas = !!(serverHasKey[provider] || (provider === "groq_qwen" && serverHasKey.groq));
+    if (!key && !serverHas) { toast("Falta clave API", "Pega la clave API de " + persona.name + " para ejecutar su análisis."); return Promise.resolve(false); }
     if (!state.proxyOk) { toast("Requiere server.py", "Abre con ABRIR-DASHBOARD.bat para habilitar el consejo IA."); return Promise.resolve(false); }
 
-    aiKeys[provider] = key; lsSet("nexatag_ai_keys_v1", aiKeys); saveServerAiKeys();
+    if (key) aiKeys[provider] = key;
+    persistAiKeys(); saveServerAiKeys();
     var model = (provider === "nvidia" && $("nvidiaModel")) ? $("nvidiaModel").value : (provider === "groq_qwen" ? "qwen/qwen3.8-27b" : "");
     if (badge) badge.textContent = "ANALIZANDO…";
     if (out) out.value = "⏳ " + persona.name + " (" + persona.role + ") está redactando su tesis…";
@@ -2149,13 +2173,14 @@
     var keyEl = $("aiKeyOracle"), sel = $("oracleModel");
     var spec = (sel ? sel.value : "nvidia|nvidia/nemotron-3-ultra-550b-a55b").split("|"), provider = spec[0], model = spec[1] || "";
     var key = (keyEl ? keyEl.value.trim() : "") || aiKeys[provider] || (provider === "groq" && aiKeys.groq) || "";
-    if (!key) {
+    if (!key && serverHasKey[provider]) { /* el servidor usará su clave guardada */ }
+    else if (!key) {
       runOracleLocalSynthesis(true);
       return Promise.resolve(false);
     }
     if (!state.proxyOk) { toast("Requiere server.py", "Abre con ABRIR-DASHBOARD.bat."); return Promise.resolve(false); }
     if (keyEl && keyEl.value.trim()) aiKeys.oracle = keyEl.value.trim();
-    aiKeys.oracleModel = (sel ? sel.value : "nvidia|nvidia/nemotron-3-ultra-550b-a55b"); lsSet("nexatag_ai_keys_v1", aiKeys); saveServerAiKeys();
+    aiKeys.oracleModel = (sel ? sel.value : "nvidia|nvidia/nemotron-3-ultra-550b-a55b"); persistAiKeys(); saveServerAiKeys();
 
     if (badge) badge.textContent = "ANALIZANDO (550B)…";
     if (out) out.value = "";
@@ -2826,7 +2851,7 @@ function loadSocialBundle() {
     var yt = $("ytFeed");
     if (yt && d.youtube && d.youtube.length) {
       yt.innerHTML = d.youtube.map(function (v) {
-        return "<a class='sig info' style='display:flex;gap:10px;align-items:center' href='" + esc(v.url) + "' target='_blank' rel='noopener'>" +
+        return "<a class='sig info' style='display:flex;gap:10px;align-items:center' href='" + esc(safeUrl(v.url)) + "' target='_blank' rel='noopener'>" +
           (v.thumb ? "<img src='" + esc(v.thumb) + "' style='width:84px;height:48px;object-fit:cover;border-radius:7px;flex:none'>" : "") +
           "<div><div class='t'>" + fmtDate(v.published) + " · @nexacoin</div><div class='h' style='color:var(--txt)'>" + esc(v.title) + "</div></div></a>";
       }).join("");
@@ -2835,17 +2860,17 @@ function loadSocialBundle() {
     if (gn) {
       var combined = [];
       (d.telegram || []).slice(0, 5).forEach(function (tg) {
-        combined.push("<a class='sig info' href='" + esc(tg.url) + "' target='_blank' rel='noopener'>" +
+        combined.push("<a class='sig info' href='" + esc(safeUrl(tg.url)) + "' target='_blank' rel='noopener'>" +
           "<div class='t'>✈️ Telegram @nexacoin " + (tg.date ? fmtDate(tg.date) : "en vivo") + "</div>" +
           "<div class='h' style='color:var(--txt)'>" + esc(tg.text) + "</div></a>");
       });
       (d.reddit || []).slice(0, 4).forEach(function (rd) {
-        combined.push("<a class='sig warn' href='" + esc(rd.url) + "' target='_blank' rel='noopener'>" +
+        combined.push("<a class='sig warn' href='" + esc(safeUrl(rd.url)) + "' target='_blank' rel='noopener'>" +
           "<div class='t'>👾 Reddit r/Nexa · " + fmtDate(rd.published) + "</div>" +
           "<div class='h' style='color:var(--txt)'>" + esc(rd.title) + "</div></a>");
       });
       (d.googleNews || []).forEach(function (n) {
-        combined.push("<a class='sig buy' href='" + esc(n.url) + "' target='_blank' rel='noopener'>" +
+        combined.push("<a class='sig buy' href='" + esc(safeUrl(n.url)) + "' target='_blank' rel='noopener'>" +
           "<div class='t'>📰 " + esc(n.published) + " · " + esc(n.source) + "</div>" +
           "<div class='h' style='color:var(--txt)'>" + esc(n.title) + "</div></a>");
       });
@@ -2864,12 +2889,16 @@ function renderNews(items, live) {
   $("newsBadge").textContent = live ? "EN VIVO · foro + sociales" : "SNAPSHOT";
   $("newsGrid").innerHTML = items.slice(0, 6).map(function (n) {
     var img = n.image || CFG.logo;
-    return "<article class='news-card'><img src='" + esc(img) + "' alt='' loading='lazy' onerror=\"this.src='" + CFG.logo.replace(/'/g, "") + "'\">" +
-      "<div class='b'><h3><a href='" + esc(n.url) + "' target='_blank' rel='noopener' style='color:var(--txt)'>" + esc(n.title) + "</a></h3>" +
+    return "<article class='news-card'><img src='" + esc(img) + "' alt='' loading='lazy' data-fb='" + esc(CFG.logo) + "'>" +
+      "<div class='b'><h3><a href='" + esc(safeUrl(n.url)) + "' target='_blank' rel='noopener' style='color:var(--txt)'>" + esc(n.title) + "</a></h3>" +
       "<p>" + esc(n.excerpt || "") + "</p>" +
       "<div>" + (n.tags || []).map(function (t) { return "<span class='tagx'>" + esc(t) + "</span>"; }).join("") + "</div>" +
       "<div class='meta'>" + fmtDate(n.date) + (n.author ? " · @" + esc(n.author) : "") + (n.views != null ? " · 👀 " + fmtInt(n.views) : "") + "</div></div></article>";
   }).join("");
+  var gridEl = $("newsGrid");
+  if (gridEl) gridEl.querySelectorAll("img[data-fb]").forEach(function (im) {
+    im.addEventListener("error", function () { var fb = im.getAttribute("data-fb"); if (fb && im.src !== fb) im.src = fb; }, { once: true });
+  });
 }
 function loadNews() {
   fetchJson("https://forum.nexa.org/latest.json?no_definitions=true&page=0", 12000, true).then(function (d) {
@@ -2900,12 +2929,12 @@ function loadNews() {
 }
 function renderRepos(list) {
   $("reposGrid").innerHTML = list.slice(0, 6).map(function (r) {
-    return "<a class='soc' href='" + esc(r.url) + "' target='_blank' rel='noopener'><h3>🦊 " + esc(r.name) + "</h3><p>" + esc(r.desc || "") + "</p><p class='mono small mt8' style='color:var(--gold2)'>⭐ " + fmtInt(r.stars) + " · 🍴 " + fmtInt(r.forks) + "</p></a>";
+    return "<a class='soc' href='" + esc(safeUrl(r.url)) + "' target='_blank' rel='noopener'><h3>🦊 " + esc(r.name) + "</h3><p>" + esc(r.desc || "") + "</p><p class='mono small mt8' style='color:var(--gold2)'>⭐ " + fmtInt(r.stars) + " · 🍴 " + fmtInt(r.forks) + "</p></a>";
   }).join("");
 }
 function renderRelease(rel) {
   $("releaseCard").innerHTML = "<h3>🚀 " + esc(rel.name) + " <span class='tagx'>" + esc(rel.tag) + "</span></h3>" +
-    "<p class='small'>Publicado " + fmtDate(rel.releasedAt) + " · <a href='" + esc(rel.notesUrl) + "' target='_blank' rel='noopener'>Notas ↗</a> · <a href='" + esc(CFG.release.winUrl) + "' target='_blank' rel='noopener'>Windows .exe ↗</a></p>";
+    "<p class='small'>Publicado " + fmtDate(rel.releasedAt) + " · <a href='" + esc(safeUrl(rel.notesUrl)) + "' target='_blank' rel='noopener'>Notas ↗</a> · <a href='" + esc(safeUrl(CFG.release.winUrl)) + "' target='_blank' rel='noopener'>Windows .exe ↗</a></p>";
 }
 function loadGitlab() {
   fetchJson("https://gitlab.com/api/v4/groups/nexa/projects?per_page=20&order_by=last_activity_at", 12000, state.proxyOk).then(function (list) {
@@ -2974,7 +3003,7 @@ function renderDevView() {
         "<td><b>" + esc(c.repo) + "</b> <span class='tagx'>" + esc(c.branch || "main") + "</span></td>" +
         "<td class='mono small' style='color:var(--gold2)'>" + esc(c.author || "dev") + "</td>" +
         "<td><b>" + esc(c.title) + "</b>" + detailDiff + "</td>" +
-        "<td class='mono small'><a href='" + esc(c.url || c.repoUrl || "#") + "' target='_blank' rel='noopener'>" + esc(c.shortId || "ver") + " ↗</a></td>" +
+        "<td class='mono small'><a href='" + esc(safeUrl(c.url || c.repoUrl || "#")) + "' target='_blank' rel='noopener'>" + esc(c.shortId || "ver") + " ↗</a></td>" +
       "</tr>";
     }).join("") : "<tr><td colspan='5' class='small'>Sin modificaciones que coincidan con el filtro.</td></tr>";
   }
@@ -2990,7 +3019,7 @@ function renderDevView() {
         "<td class='small'>" + esc(r.desc || "Repositorio oficial Nexa") + "</td>" +
         "<td class='mono small'>" + esc(r.branch || "main") + "</td>" +
         "<td class='mono small'>" + esc(fmtDateTime(r.updated)) + "</td>" +
-        "<td class='mono small'><a href='" + esc(r.url || "#") + "' target='_blank' rel='noopener'>Abrir ↗</a></td>" +
+        "<td class='mono small'><a href='" + esc(safeUrl(r.url || "#")) + "' target='_blank' rel='noopener'>Abrir ↗</a></td>" +
       "</tr>";
     }).join("") : "<tr><td colspan='5' class='small'>Sin repositorios que coincidan con el filtro.</td></tr>";
   }
@@ -3036,7 +3065,7 @@ function renderSocial() {
     ["🔗", "Linktree oficial", "Todos los enlaces", L.linktree]
   ];
   $("socialGrid").innerHTML = items.map(function (s) {
-    return "<a class='soc' href='" + esc(s[3]) + "' target='_blank' rel='noopener'><h3>" + esc(s[0]) + " " + esc(s[1]) + "</h3><p>" + esc(s[2]) + "</p></a>";
+    return "<a class='soc' href='" + esc(safeUrl(s[3])) + "' target='_blank' rel='noopener'><h3>" + esc(s[0]) + " " + esc(s[1]) + "</h3><p>" + esc(s[2]) + "</p></a>";
   }).join("");
 }
 
@@ -3121,19 +3150,19 @@ function bindEvents() {
     var low = cap.toLowerCase(), inp = $("aiKey" + cap);
     if (inp) {
       inp.value = aiKeys[low] || (low === "groq_qwen" ? aiKeys.groq : "") || "";
-      inp.addEventListener("input", function () { aiKeys[low] = inp.value.trim(); lsSet("nexatag_ai_keys_v1", aiKeys); saveServerAiKeysSoon(); applyAiKeyInputs(); });
+      inp.addEventListener("input", function () { aiKeys[low] = inp.value.trim(); persistAiKeys(); saveServerAiKeysSoon(); applyAiKeyInputs(); });
     }
   });
   applyAiKeyInputs();
   var nm = $("nvidiaModel");
   if (nm) {
     if (aiKeys.nvidiaModel) nm.value = aiKeys.nvidiaModel;
-    nm.addEventListener("change", function () { aiKeys.nvidiaModel = nm.value; lsSet("nexatag_ai_keys_v1", aiKeys); });
+    nm.addEventListener("change", function () { aiKeys.nvidiaModel = nm.value; persistAiKeys(); saveServerAiKeysSoon(); });
   }
   var om = $("oracleModel");
   if (om) {
     if (aiKeys.oracleModel) om.value = aiKeys.oracleModel;
-    om.addEventListener("change", function () { aiKeys.oracleModel = om.value; lsSet("nexatag_ai_keys_v1", aiKeys); });
+    om.addEventListener("change", function () { aiKeys.oracleModel = om.value; persistAiKeys(); saveServerAiKeysSoon(); });
   }
   document.querySelectorAll("[data-run-ai]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -3149,7 +3178,7 @@ function bindEvents() {
     Promise.all(jobs).then(function () {
       if (updateOracleGate()) {
         var spec = (om ? om.value : "nvidia|nvidia/nemotron-3-ultra-550b-a55b").split("|");
-        if (aiKeys.oracle || aiKeys[spec[0]]) runOracleVoice();
+        if (aiKeys.oracle || aiKeys[spec[0]] || serverHasKey.oracle || serverHasKey[spec[0]]) runOracleVoice();
         else runOracleLocalSynthesis(true);
       } else {
         toast("Consejo incompleto", "El Oráculo se habilitará automáticamente cuando los 6 miembros completen su análisis.");
@@ -3238,6 +3267,7 @@ function bindEvents() {
     if (!state.proxyOk) { toast("Requiere server.py", "Abre con ABRIR-DASHBOARD.bat."); return; }
     var tok = ($("tgToken") && $("tgToken").value.trim()) || "";
     if (!tok) { toast("Token faltante", "Pega primero el Token del bot de @BotFather."); return; }
+    if (tok === SECRET_MASK_JS) { toast("Token en servidor", "Tu token ya está guardado (enmascarado). Pega el token real solo si quieres reemplazarlo."); return; }
     fetch("/api/daily/detect-tg-chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tgToken: tok }) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
@@ -3311,9 +3341,9 @@ function loadDailyConfig() {
       dailyCfg = Object.assign(dailyCfg, d);
       if ($("dailyEnabled")) $("dailyEnabled").checked = !!dailyCfg.enabled;
       if ($("dailyTime") && dailyCfg.dailyTime) $("dailyTime").value = dailyCfg.dailyTime;
-      if ($("tgToken")) $("tgToken").value = dailyCfg.tgToken || "";
+      if ($("tgToken")) { $("tgToken").value = dailyCfg.tgToken || ""; if (d._set && d._set.tgToken) $("tgToken").placeholder = "Token guardado en servidor ✓ — pega uno nuevo para reemplazarlo"; }
       if ($("tgChatId")) $("tgChatId").value = dailyCfg.tgChatId || "";
-      if ($("dcWebhook")) $("dcWebhook").value = dailyCfg.discordWebhook || "";
+      if ($("dcWebhook")) { $("dcWebhook").value = dailyCfg.discordWebhook || ""; if (d._set && d._set.discordWebhook) $("dcWebhook").placeholder = "Webhook guardado en servidor ✓ — pega uno nuevo para reemplazarlo"; }
     }
     return refreshDailyStatus();
   }).catch(function () { });
@@ -3765,15 +3795,15 @@ function renderEvents() {
   $("evFutureBody").innerHTML = ev.fut.length ? ev.fut.map(function (e) {
     return "<tr><td class='mono small'>" + fmtDate(e.ts) + "</td><td>" + esc(e.label) + "</td>" +
       "<td class='num mono' style='color:var(--gold2)'><span data-evts='" + e.ts + "'>" + fmtCountdownMs(e.ts - Date.now()) + "</span></td>" +
-      "<td class='small'>" + esc(e.type) + (e.url ? " · <a href='" + esc(e.url) + "' target='_blank' rel='noopener'>ver ↗</a>" : "") + "</td></tr>";
+      "<td class='small'>" + esc(e.type) + (e.url ? " · <a href='" + esc(safeUrl(e.url)) + "' target='_blank' rel='noopener'>ver ↗</a>" : "") + "</td></tr>";
   }).join("") : "<tr><td colspan='4' class='small'>Sin eventos futuros confirmados por ahora.</td></tr>";
   $("evDiscBody").innerHTML = ev.disc.length ? ev.disc.map(function (e) {
     return "<tr><td class='mono small'>" + fmtDate(e.ts) + "</td><td>" + esc(e.label) + "</td>" +
       "<td class='num mono' style='color:var(--gold2)'><span data-evts='" + e.ts + "'>" + fmtCountdownMs(e.ts - Date.now()) + "</span></td>" +
-      "<td class='small'>" + esc(e.type) + (e.url ? " · <a href='" + esc(e.url) + "' target='_blank' rel='noopener'>ver ↗</a>" : "") + "</td></tr>";
+      "<td class='small'>" + esc(e.type) + (e.url ? " · <a href='" + esc(safeUrl(e.url)) + "' target='_blank' rel='noopener'>ver ↗</a>" : "") + "</td></tr>";
   }).join("") : "<tr><td colspan='4' class='small'>Sin hallazgos futuros todavía. El servidor re-investiga cada 24 h (Foro · GitLab milestones · Google News · YouTube) y solo guarda fechas futuras explícitas con enlace.</td></tr>";
   $("evHistBody").innerHTML = ev.hist.length ? ev.hist.map(function (e) {
-    return "<tr><td class='mono small'>" + fmtDate(e.ts) + "</td><td>" + esc(e.label) + "</td><td class='small'>" + esc(e.type) + (e.url ? " · <a href='" + esc(e.url) + "' target='_blank' rel='noopener'>ver ↗</a>" : "") + "</td></tr>";
+    return "<tr><td class='mono small'>" + fmtDate(e.ts) + "</td><td>" + esc(e.label) + "</td><td class='small'>" + esc(e.type) + (e.url ? " · <a href='" + esc(safeUrl(e.url)) + "' target='_blank' rel='noopener'>ver ↗</a>" : "") + "</td></tr>";
   }).join("") : "<tr><td colspan='3' class='small'>—</td></tr>";
   var b = $("evBadge");
   if (b) b.textContent = state.proxyOk ? "INVESTIGACIÓN DIARIA ACTIVA" : "SIN SERVIDOR (solo roadmap)";

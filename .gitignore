@@ -22,6 +22,12 @@ data_nexatag/dev_state.json
 data_nexatag/events_discovered.json
 data_nexatag/daily_status.json
 
+# Secretos por entorno (por si acaso)
+.env
+.env.*
+*.pem
+*.key
+
 # Cachés regenerables
 data_nexatag/tts_cache/
 data_nexatag/daily/*.mp3

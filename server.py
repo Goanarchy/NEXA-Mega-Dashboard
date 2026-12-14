@@ -5,6 +5,7 @@ import concurrent.futures
 import datetime
 import hashlib
 import html
+import ipaddress
 import json
 import os
 import re
@@ -83,6 +84,160 @@ ALLOWED_HOSTS = {
 
 YT_NEXA_CHANNEL_ID = "UC_VnQHT-xIUEVlP0YaISPqg"
 
+# ---- Seguridad (hardening): límites, máscaras de secretos y anti-SSRF ----
+MAX_BODY_BYTES = 2_000_000        # POST entrantes
+MAX_FETCH_BYTES = 2_000_000       # respuestas de fuentes públicas (proxy/social/gitlab)
+MAX_AI_BYTES = 4_000_000          # respuestas de proveedores IA
+MAX_TTS_BYTES = 16_000_000        # TTS Gemini (base64)
+SECRET_MASK = "••••••••••"
+SECRET_FIELDS = {
+    "gemini", "nvidia", "groq", "groq_qwen", "openrouter", "sambanova",
+    "cohere", "mistral", "oracle", "github", "openai", "tgToken",
+    "discordWebhook", "key",
+}
+_DISCORD_HOSTS = {
+    "discord.com", "canary.discord.com", "ptb.discord.com",
+    "discordapp.com", "canary.discordapp.com", "ptb.discordapp.com",
+}
+_TG_TOKEN_RE = re.compile(r"^[0-9A-Za-z:_-]{10,160}$")
+_RATE = {}
+_RATE_LOCK = threading.Lock()
+
+
+def _rate_ok(bucket: str, limit: int, window: float = 60.0) -> bool:
+    """Ventana deslizante simple por endpoint (memoria del proceso)."""
+    now = time.time()
+    with _RATE_LOCK:
+        hits = [t for t in _RATE.get(bucket, []) if now - t < window]
+        if len(hits) >= limit:
+            _RATE[bucket] = hits
+            return False
+        hits.append(now)
+        _RATE[bucket] = hits
+        return True
+
+
+def _read_limited(stream, limit: int) -> bytes:
+    """Lee un cuerpo con tope: una fuente hostil/enorme no puede agotar la RAM."""
+    chunks, total = [], 0
+    while True:
+        chunk = stream.read(65536)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > limit:
+            raise ValueError("respuesta demasiado grande")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def _is_private_host(host: str) -> bool:
+    h = (host or "").strip().lower().rstrip(".")
+    if not h or h == "localhost" or h == "metadata.google.internal":
+        return True
+    if h.endswith((".local", ".lan", ".home", ".internal", ".intranet", ".corp")):
+        return True
+    try:
+        ip = ipaddress.ip_address(h)
+        return bool(ip.is_private or ip.is_loopback or ip.is_link_local
+                    or ip.is_reserved or ip.is_multicast or ip.is_unspecified)
+    except ValueError:
+        return False
+
+
+def _valid_discord_webhook(url: str) -> bool:
+    try:
+        p = urllib.parse.urlparse(str(url or "").strip())
+    except Exception:
+        return False
+    return (
+        p.scheme == "https"
+        and (p.hostname or "").lower() in _DISCORD_HOSTS
+        and not p.username and not p.password
+        and "/webhooks/" in p.path
+    )
+
+
+def _custom_openai_base(base: str):
+    """baseUrl personal SOLO https público (nunca loopback/red interna). None = bloqueado."""
+    base = (base or "").strip().rstrip("/")
+    if not base:
+        return "https://api.openai.com/v1"
+    try:
+        p = urllib.parse.urlparse(base)
+    except Exception:
+        return None
+    host = (p.hostname or "").lower()
+    if p.scheme != "https" or not host or p.username or p.password or _is_private_host(host):
+        return None
+    return base
+
+
+def _ollama_base(base: str):
+    """Ollama local: SOLO loopback (127.0.0.1/localhost/::1). None = bloqueado."""
+    base = (base or "").strip().rstrip("/")
+    if not base:
+        return "http://127.0.0.1:11434"
+    try:
+        p = urllib.parse.urlparse(base)
+    except Exception:
+        return None
+    host = (p.hostname or "").lower()
+    if p.scheme not in ("http", "https") or host not in ("127.0.0.1", "localhost", "::1") or p.username or p.password:
+        return None
+    return base
+
+
+def _masked_view(cfg: dict, secret_fields) -> dict:
+    """Copia para el navegador: los secretos salen como máscara + mapa _set (presencia)."""
+    if not isinstance(cfg, dict):
+        return {}
+    out, present = {}, {}
+    for k, v in cfg.items():
+        if k in secret_fields:
+            has = bool(str(v or "").strip())
+            out[k] = SECRET_MASK if has else ""
+            present[k] = has
+        else:
+            out[k] = v
+    out["_set"] = present
+    return out
+
+
+def _merge_secret_cfg(cur: dict, payload: dict, secret_fields) -> dict:
+    """Mezcla un POST de configuración: la máscara conserva el secreto guardado;
+    una cadena vacía lo borra a propósito; el resto sobrescribe."""
+    out = dict(cur if isinstance(cur, dict) else {})
+    if not isinstance(payload, dict):
+        return out
+    for k, v in payload.items():
+        if isinstance(k, str) and k.startswith("_"):
+            continue
+        if k in secret_fields and isinstance(v, str) and v.strip() == SECRET_MASK:
+            continue
+        out[k] = v
+    return out
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Los redirects solo pueden ir a hosts HTTPS permitidos del proxy."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        try:
+            p = urllib.parse.urlparse(newurl)
+            host = (p.hostname or "").lower()
+            if (p.scheme != "https" or host not in ALLOWED_HOSTS
+                    or p.username or p.password or p.port not in (None, 443)):
+                raise ValueError("redirect bloqueado")
+        except ValueError:
+            raise
+        except Exception:
+            raise ValueError("redirect inválido")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_SafeRedirectHandler())
+
 _CACHE = {}
 _CACHE_LOCK = threading.Lock()
 _FILE_LOCK = threading.Lock()
@@ -116,14 +271,17 @@ def fetch_cached(url: str, timeout: int = 10):
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _OPENER.open(req, timeout=timeout) as resp:
             status = resp.status
             ctype = resp.headers.get("Content-Type", "application/json; charset=utf-8")
-            body = resp.read()
+            body = _read_limited(resp, MAX_FETCH_BYTES)
     except urllib.error.HTTPError as err:
         status = err.code
         ctype = err.headers.get("Content-Type", "application/json; charset=utf-8")
-        body = err.read()
+        try:
+            body = _read_limited(err, MAX_FETCH_BYTES)
+        except Exception:
+            body = b""
         if status in (429, 500, 502, 503, 504):
             with _CACHE_LOCK:
                 entry = _CACHE.get(url)
@@ -135,7 +293,7 @@ def fetch_cached(url: str, timeout: int = 10):
             entry = _CACHE.get(url)
             if entry and (now - entry["ts"]) < 300:
                 return entry["status"], entry["ctype"], entry["body"]
-        return 502, "application/json; charset=utf-8", json.dumps({"error": str(exc)}).encode("utf-8")
+        return 502, "application/json; charset=utf-8", json.dumps({"error": "Error de red al contactar la fuente (" + type(exc).__name__ + ")"}).encode("utf-8")
 
     with _CACHE_LOCK:
         if len(_CACHE) > 300:
@@ -353,7 +511,7 @@ def _synthesize_gemini_tts(text: str, voice_name: str, api_key: str) -> bytes:
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=28) as resp:
-        data = json.loads(resp.read().decode("utf-8", "ignore"))
+        data = json.loads(_read_limited(resp, MAX_TTS_BYTES).decode("utf-8", "ignore"))
     part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
     return base64.b64decode(part["data"])
 
@@ -528,7 +686,11 @@ def _extract_openai_text(d: dict) -> str:
 
 def _read_sse_openai(resp) -> str:
     content_parts = []
+    _sse_total = [0]
     for raw_line in resp:
+        _sse_total[0] += len(raw_line)
+        if _sse_total[0] > 1_000_000:
+            break
         line = raw_line.decode("utf-8", "ignore").strip()
         if not line.startswith("data:"):
             continue
@@ -673,7 +835,10 @@ def call_ai_provider(payload: dict):
         headers = {"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"}
         extractor = _extract_openai_text
     elif provider == "openai":
-        url = (base_url.rstrip("/") if base_url else "https://api.openai.com/v1") + "/chat/completions"
+        _ob = _custom_openai_base(base_url)
+        if _ob is None:
+            return 400, {"error": "baseUrl personal no permitido: debe ser HTTPS público (sin red local ni loopback)."}
+        url = _ob + "/chat/completions"
         mdl = model or "gpt-4o-mini"
         body = {
             "model": mdl,
@@ -684,7 +849,10 @@ def call_ai_provider(payload: dict):
         headers = {"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"}
         extractor = _extract_openai_text
     elif provider == "ollama":
-        url = (base_url.rstrip("/") if base_url else "http://127.0.0.1:11434") + "/api/chat"
+        _lb = _ollama_base(base_url)
+        if _lb is None:
+            return 400, {"error": "Ollama solo se permite en loopback local (127.0.0.1/localhost)."}
+        url = _lb + "/api/chat"
         mdl = model or "llama3.1"
         body = {
             "model": mdl,
@@ -712,13 +880,18 @@ def call_ai_provider(payload: dict):
             if body.get("stream"):
                 text = _read_sse_openai(resp)
             else:
-                raw = json.loads(resp.read().decode("utf-8", "ignore"))
+                raw = json.loads(_read_limited(resp, MAX_AI_BYTES).decode("utf-8", "ignore"))
                 text = extractor(raw)
             if text and len(text.strip()) >= 15:
                 return 200, {"ok": True, "text": text, "model": mdl, "provider": provider}
             err_res = (502, {"error": f"{provider} ({mdl}) devolvió respuesta vacía."})
     except urllib.error.HTTPError as err:
-        err_txt = err.read().decode("utf-8", "ignore")
+        try:
+            err_txt = _read_limited(err, 1_000_000).decode("utf-8", "ignore")
+        except Exception:
+            err_txt = ""
+        if api_key:
+            err_txt = err_txt.replace(api_key, "***")
         err_res = (err.code, {"error": f"HTTP {err.code}: {err_txt[:320]}"})
     except Exception as exc:
         err_res = (502, {"error": str(exc)})
@@ -761,6 +934,8 @@ def send_group_text(text: str, force_wa: bool = False):
 
     tg_token = str(d_cfg.get("tgToken") or "").strip()
     tg_chat = str(d_cfg.get("tgChatId") or "").strip()
+    if tg_token and not _TG_TOKEN_RE.match(tg_token):
+        tg_token = ""
     if tg_token and tg_chat:
         try:
             body = json.dumps({"chat_id": tg_chat, "text": text, "disable_web_page_preview": True}).encode("utf-8")
@@ -776,6 +951,8 @@ def send_group_text(text: str, force_wa: bool = False):
             results["telegram"] = f"err:{exc}"
 
     dc_hook = str(d_cfg.get("discordWebhook") or "").strip()
+    if dc_hook and not _valid_discord_webhook(dc_hook):
+        dc_hook = ""
     if dc_hook:
         try:
             body = json.dumps({"content": text[:1950]}).encode("utf-8")
@@ -802,13 +979,15 @@ def detect_telegram_group_chats(token: str):
     token = str(token or "").strip()
     if not token:
         return False, {"error": "Primero escribe el Token del bot de Telegram."}
+    if not _TG_TOKEN_RE.match(token):
+        return False, {"error": "Formato de token de Telegram inválido."}
     try:
         req = urllib.request.Request(
             f"https://api.telegram.org/bot{token}/getUpdates?limit=50",
             headers={"User-Agent": "NexaTag/4.0"},
         )
         with urllib.request.urlopen(req, timeout=15) as resp:
-            data = json.loads(resp.read().decode("utf-8", "ignore"))
+            data = json.loads(_read_limited(resp, MAX_FETCH_BYTES).decode("utf-8", "ignore"))
         if not data.get("ok"):
             return False, {"error": data.get("description") or "Error consultando getUpdates."}
         seen = {}
@@ -917,8 +1096,8 @@ def background_wa_watcher():
 
 def _gitlab_get_json(url: str, timeout: int = 12):
     req = urllib.request.Request(url, headers={"User-Agent": "NexaTag/4.0", "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8", "ignore"))
+    with _OPENER.open(req, timeout=timeout) as resp:
+        return json.loads(_read_limited(resp, MAX_FETCH_BYTES).decode("utf-8", "ignore"))
 
 
 def collect_all_nexa_dev(force: bool = False):
@@ -1311,11 +1490,43 @@ class NexaHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT, **kwargs)
 
+    _CSP = (
+        "default-src 'self'; "
+        "script-src 'self' https://s3.tradingview.com https://cdn.jsdelivr.net; "
+        "style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; "
+        "font-src 'self' https://fonts.gstatic.com data:; "
+        "img-src 'self' data: blob: https://i.ytimg.com https://coin-images.coingecko.com https://forum.nexa.org; "
+        "media-src 'self' blob:; "
+        "connect-src 'self' https://api.mexc.com https://api.coingecko.com https://api.coinmarketcap.com "
+        "https://forum.nexa.org https://gitlab.com https://www.youtube.com https://news.google.com "
+        "https://www.reddit.com https://old.reddit.com https://t.me https://api.callmebot.com "
+        "https://electrum.nexa.org:* wss://wbs-api.mexc.com wss://electrum.nexa.org:* wss://rostrum.nexa.org:*; "
+        "worker-src 'self'; "
+        "frame-src https://www.tradingview.com https://s3.tradingview.com https://s.tradingview.com; "
+        "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    )
+
+    def _allowed_origin(self):
+        origin = (self.headers.get("Origin") or "").strip().rstrip("/")
+        if origin in (f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}"):
+            return origin
+        return ""
+
     def end_headers(self):
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        # CORS SOLO para el propio dashboard (mismo origen exacto). Sin "*", ninguna
+        # web pública puede LEER respuestas de este servidor local.
+        _ao = self._allowed_origin()
+        if _ao:
+            self.send_header("Access-Control-Allow-Origin", _ao)
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Vary", "Origin")
         self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+        self.send_header("Content-Security-Policy", self._CSP)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
         super().end_headers()
 
     def log_message(self, format, *args):
@@ -1332,33 +1543,86 @@ class NexaHandler(SimpleHTTPRequestHandler):
     def _read_body_json(self):
         try:
             length = int(self.headers.get("Content-Length", "0"))
+            if length < 0 or length > MAX_BODY_BYTES:
+                return None
             raw = self.rfile.read(length) if length > 0 else b"{}"
             return json.loads(raw.decode("utf-8", "ignore"))
         except Exception:
             return {}
 
-    def _local_origin_ok(self):
-        """Solo el propio dashboard (127.0.0.1/localhost) puede usar endpoints sensibles/POST.
-
-        Sin Origin (herramientas locales tipo curl) se permite; cualquier web pública
-        que intente leer claves/tokens o disparar acciones contra el servidor local
-        recibe 403. El servidor además solo escucha en 127.0.0.1.
-        """
-        raw = (self.headers.get("Origin") or self.headers.get("Referer") or "").strip()
-        if not raw:
-            return True
+    def _host_ok(self):
+        """Anti DNS-rebinding: el Host debe ser este servidor loopback exacto."""
+        host = (self.headers.get("Host") or "").strip()
+        if not host:
+            return False
         try:
-            host = urllib.parse.urlparse(raw).hostname or ""
+            p = urllib.parse.urlparse("http://" + host)
+            return (p.hostname or "").lower() in ("127.0.0.1", "localhost") and p.port in (None, PORT)
         except Exception:
             return False
-        return host in ("127.0.0.1", "localhost")
+
+    def _local_origin_ok(self):
+        """Solo el PROPIO dashboard (origen exacto 127.0.0.1:PUERTO / localhost:PUERTO).
+
+        - Origin presente: debe coincidir EXACTAMENTE (otro puerto local = otra app = 403).
+        - Sin Origin pero con Referer: el origen del Referer debe ser el dashboard
+          (así funcionan <img>/<audio> de /api/daily/* dentro de la página).
+        - Sin Origin ni Referer (curl/herramientas locales): se permite; el Host
+          ya fue validado y ese tráfico no puede originarse desde un navegador web.
+        """
+        allowed = {f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}"}
+        origin = (self.headers.get("Origin") or "").strip().rstrip("/")
+        if origin:
+            return origin in allowed
+        referer = (self.headers.get("Referer") or "").strip()
+        if referer:
+            try:
+                rp = urllib.parse.urlparse(referer)
+                return f"{rp.scheme}://{rp.netloc}".lower() in allowed
+            except Exception:
+                return False
+        return True
+
+    _STATIC_EXTS = {".html", ".htm", ".css", ".js", ".jpg", ".jpeg", ".png", ".gif",
+                    ".svg", ".webp", ".ico", ".woff", ".woff2", ".ttf", ".md", ".txt"}
+
+    def _static_rel(self, raw_path):
+        """Ruta estática segura: normaliza (\\ y .. incluidos), veta carpetas
+        sensibles/dotfiles y SOLO sirve extensiones de presentación conocidas."""
+        p = urllib.parse.unquote(raw_path or "/").replace("\\", "/")
+        parts = []
+        for seg in p.split("/"):
+            if seg in ("", "."):
+                continue
+            if seg == "..":
+                return None
+            parts.append(seg)
+        if not parts:
+            return ""
+        lowered = [s.lower() for s in parts]
+        if any(s in ("data_nexatag", "__pycache__", ".git") for s in lowered):
+            return None
+        if any(s.startswith(".") for s in parts):
+            return None
+        name = parts[-1]
+        if name.lower() == "license":
+            return "/".join(parts)
+        if os.path.splitext(name)[1].lower() not in self._STATIC_EXTS:
+            return None
+        return "/".join(parts)
 
     def do_OPTIONS(self):
+        if not self._host_ok() or not self._allowed_origin():
+            return self._send_json(403, {"error": "Origen no permitido"})
         self.send_response(204)
         self.end_headers()
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
+        if not self._host_ok():
+            return self._send_json(403, {"error": "Host no permitido"})
+        if parsed.path.startswith("/api/") and not self._local_origin_ok():
+            return self._send_json(403, {"error": "Origen no permitido"})
         if parsed.path == "/api/health":
             gem_on = bool(_gemini_tts_key())
             return self._send_json(200, {"ok": True, "proxy": True, "tts": (gem_on or edge_tts is not None), "ttsEngine": ("gemini-3.8-flash-tts" if gem_on else "edge-tts"), "version": "4.0", "ts": int(time.time() * 1000)})
@@ -1379,17 +1643,16 @@ class NexaHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/ai/memory":
             return self._send_json(200, _read_json(AI_MEMORY_FILE, {}))
 
-        if parsed.path in ("/api/ai/keys", "/api/wa-config", "/api/daily-config") and not self._local_origin_ok():
-            return self._send_json(403, {"error": "Origen no permitido para endpoints con secretos"})
-
+        # Los secretos NUNCA salen en claro hacia el navegador: van enmascarados
+        # (con _set de presencia). El servidor usa los reales al actuar.
         if parsed.path == "/api/ai/keys":
-            return self._send_json(200, _read_json(AI_KEYS_FILE, {}))
+            return self._send_json(200, _masked_view(_read_json(AI_KEYS_FILE, {}), SECRET_FIELDS))
 
         if parsed.path == "/api/wa-config":
-            return self._send_json(200, _read_json(WA_CONFIG_FILE, {}))
+            return self._send_json(200, _masked_view(_read_json(WA_CONFIG_FILE, {}), {"key"}))
 
         if parsed.path == "/api/daily-config":
-            return self._send_json(200, _read_json(DAILY_CONFIG_FILE, {"enabled": False, "dailyTime": "20:00", "tgToken": "", "tgChatId": "", "discordWebhook": "", "oracleModel": "nvidia|nvidia/nemotron-3-ultra-550b-a55b"}))
+            return self._send_json(200, _masked_view(_read_json(DAILY_CONFIG_FILE, {"enabled": False, "dailyTime": "20:00", "tgToken": "", "tgChatId": "", "discordWebhook": "", "oracleModel": "nvidia|nvidia/nemotron-3-ultra-550b-a55b"}), {"tgToken", "discordWebhook"}))
 
         if parsed.path == "/api/daily/status":
             st = _read_json(DAILY_STATUS_FILE, {})
@@ -1425,10 +1688,13 @@ class NexaHandler(SimpleHTTPRequestHandler):
             return
 
         if parsed.path == "/api/proxy":
+            if not _rate_ok("proxy", 600):
+                return self._send_json(429, {"error": "Demasiadas peticiones al proxy"})
             qs = urllib.parse.parse_qs(parsed.query)
             target = (qs.get("url") or [""])[0]
             tparsed = urllib.parse.urlparse(target)
-            if tparsed.scheme != "https" or tparsed.hostname not in ALLOWED_HOSTS:
+            if (tparsed.scheme != "https" or tparsed.hostname not in ALLOWED_HOSTS
+                    or tparsed.username or tparsed.password or tparsed.port not in (None, 443)):
                 return self._send_json(403, {"error": "Host not allowed", "host": tparsed.hostname})
 
             status, ctype, body = fetch_cached(target)
@@ -1439,18 +1705,45 @@ class NexaHandler(SimpleHTTPRequestHandler):
             self.wfile.write(body)
             return
 
-        # Nunca servir como estáticos los secretos/datos locales ni el código.
-        _p = urllib.parse.unquote(parsed.path).lower()
-        if _p.startswith(("/data_nexatag/", "/__pycache__/")) or _p.endswith((".py", ".pyc")):
+        # Estáticos: whitelist de extensiones + veto de carpetas sensibles,
+        # dotfiles, traversal (../ o \..\ ) y listados de directorio.
+        _rel = self._static_rel(parsed.path)
+        if _rel is None:
+            return self._send_json(403, {"error": "Ruta protegida"})
+        if _rel and os.path.isdir(os.path.join(ROOT, *_rel.split("/"))):
             return self._send_json(403, {"error": "Ruta protegida"})
 
         super().do_GET()
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
-        if not self._local_origin_ok():
+        if not self._host_ok() or not self._local_origin_ok():
             return self._send_json(403, {"error": "Origen no permitido"})
+        _limits = {
+            "/api/ai/analyze": 30, "/api/tts": 30, "/api/tts/polish": 30,
+            "/api/daily/preview": 20, "/api/daily/run-now": 20,
+            "/api/daily/detect-tg-chat": 20, "/api/alerts/test-group": 20,
+            "/api/ai/keys": 120, "/api/ai/memory": 120,
+            "/api/wa-config": 120, "/api/daily-config": 120,
+        }
+        if not _rate_ok("POST:" + parsed.path, _limits.get(parsed.path, 300)):
+            return self._send_json(429, {"error": "Demasiadas peticiones"})
+        try:
+            _clen = int(self.headers.get("Content-Length", "0"))
+        except Exception:
+            _clen = 0
+        if _clen < 0 or _clen > MAX_BODY_BYTES:
+            # Drenar (acotado) para entregar el 413 sin RST que aborte la respuesta.
+            _remain = min(max(_clen, 0), 16_000_000)
+            while _remain > 0:
+                _chunk = self.rfile.read(min(65536, _remain))
+                if not _chunk:
+                    break
+                _remain -= len(_chunk)
+            return self._send_json(413, {"error": "Cuerpo demasiado grande"})
         payload = self._read_body_json()
+        if payload is None:
+            return self._send_json(413, {"error": "Cuerpo demasiado grande"})
         if not isinstance(payload, dict):
             payload = {}
 
@@ -1462,8 +1755,11 @@ class NexaHandler(SimpleHTTPRequestHandler):
             cur = _read_json(AI_KEYS_FILE, {})
             if isinstance(payload, dict):
                 for k, v in payload.items():
-                    if isinstance(v, str):
-                        cur[k] = v.strip()
+                    if not isinstance(v, str) or not re.fullmatch(r"[a-z0-9_]{1,32}", k or ""):
+                        continue
+                    if k in SECRET_FIELDS and v.strip() == SECRET_MASK:
+                        continue  # máscara del navegador = conservar la clave guardada
+                    cur[k] = v.strip()[:1024]
             _write_json(AI_KEYS_FILE, cur)
             return self._send_json(200, {"ok": True})
 
@@ -1490,11 +1786,11 @@ class NexaHandler(SimpleHTTPRequestHandler):
             return
 
         if parsed.path == "/api/wa-config":
-            _write_json(WA_CONFIG_FILE, payload)
+            _write_json(WA_CONFIG_FILE, _merge_secret_cfg(_read_json(WA_CONFIG_FILE, {}), payload, {"key"}))
             return self._send_json(200, {"ok": True})
 
         if parsed.path == "/api/daily-config":
-            _write_json(DAILY_CONFIG_FILE, payload)
+            _write_json(DAILY_CONFIG_FILE, _merge_secret_cfg(_read_json(DAILY_CONFIG_FILE, {}), payload, {"tgToken", "discordWebhook"}))
             return self._send_json(200, {"ok": True})
 
         if parsed.path == "/api/daily/preview":
