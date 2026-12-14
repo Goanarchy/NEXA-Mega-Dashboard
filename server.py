@@ -115,13 +115,13 @@ def _extra_hosts():
     raw = os.environ.get("NEXATAG_REMOTE_HOSTS", "")
     if not raw:
         try:
-            with open(os.path.join(DATA_DIR, "remote_allowlist.txt"), encoding="utf-8") as fh:
+            with open(os.path.join(DATA_DIR, "remote_allowlist.txt"), encoding="utf-8-sig") as fh:
                 raw = fh.read()
         except Exception:
             raw = ""
     out = set()
     for part in re.split(r"[\s,]+", raw or ""):
-        p = part.strip().lower().rstrip("/")
+        p = part.strip().strip("﻿").lower().rstrip("/")
         if not p:
             continue
         try:

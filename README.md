@@ -7,7 +7,21 @@
 - **Doble clic en `ABRIR-DASHBOARD.bat`** (recomendado): inicia `server.py` en `http://127.0.0.1:8765` (solo escucha en `127.0.0.1`), que sirve el dashboard y actúa como **proxy local anti-CORS** (MEXC, CoinGecko/CMC, Foro, GitLab, RSS sociales), memoria IA, TTS y vigilantes en segundo plano.
 - O abre `index.html` directamente: funciona con TradingView, WebSockets de MEXC 100ms, Rostrum WSS y CoinGecko/GitLab, pero **sin** proxy, Consejo IA vía servidor, resumen horario ni voz neural.
 
-> ⚠️ **Seguridad:** `data_nexatag/` guarda tus claves IA (`ai_keys.json`), tokens de Telegram/Discord/WhatsApp y memoria. Está en `.gitignore`: **nunca compartas esa carpeta ni subas capturas con esos valores**. El servidor solo acepta endpoints con secretos/POST desde el propio dashboard local.
+## Acceso gratis para ti y otra persona (sin tarjeta)
+
+Dos enlaces, ambos gratuitos y sin registrar tarjeta:
+
+1. **Enlace fijo público (GitHub Pages):** https://goanarchy.github.io/NEXA-Mega-Dashboard/
+   - Siempre el mismo enlace; tu primo entra desde el móvil/PC sin instalar nada.
+   - Es la versión pública (modo directo): mercado, cadena, indicadores y redes en vivo. Sin servidor = sin Consejo IA con tus claves, sin rutina diaria y sin memoria compartida.
+2. **Enlace completo con tu servidor (Cloudflare Tunnel, gratis):** doble clic en **`COMPARTIR-DASHBOARD.bat`**.
+   - Reinicia tu servidor local, levanta un túnel seguro (HTTPS) hacia tu PC y te enseña el enlace (`https://….trycloudflare.com`) listo para copiar y enviar a tu primo.
+   - Con este enlace sí funcionan proxy, Consejo IA, voz, memoria y rutina diaria (todo corre en **tu** PC, que debe estar encendido).
+   - El host del túnel queda automáticamente en `data_nexatag/remote_allowlist.txt`; el servidor solo acepta ese origen exacto (los secretos siguen enmascarados).
+   - ⚠️ El enlace del túnel **cambia cada vez** que ejecutas el lanzador y cualquiera con el enlace puede entrar: compártelo **solo con personas de confianza** y no lo publiques. Para cortar el acceso, cierra `cloudflared` o vuelve a abrir con `ABRIR-DASHBOARD.bat`.
+   - Requisito: `cloudflared` instalado (gratis, sin tarjeta): https://developers.cloudflare.com/cloudflared/get-started/ — sin él, usa siempre el enlace fijo de GitHub Pages.
+
+> ⚠️ **Seguridad:** `data_nexatag/` guarda tus claves IA (`ai_keys.json`), tokens de Telegram/Discord/WhatsApp y memoria. Está en `.gitignore`: **nunca compartas esa carpeta ni subas capturas con esos valores**. El servidor solo acepta endpoints con secretos/POST desde el propio dashboard local (o desde el host exacto del túnel cuando lo activas con `COMPARTIR-DASHBOARD.bat`).
 
 ## Pestañas (en orden de uso)
 
@@ -30,6 +44,8 @@ server.py               servidor local (stdlib, 0 deps core) + proxy anti-CORS,
                         IA multi-proveedor, TTS Edge/Gemini, watcher 24/7 y GitLab tracker
 daily_engine.py         rutina diaria: paquete de datos en vivo, Consejo, Oráculo, arte y guion hablado
 ABRIR-DASHBOARD.bat     lanzador de un clic (reinicia el servidor en el puerto 8765)
+COMPARTIR-DASHBOARD.bat lanzador gratis para compartir con otra persona (túnel Cloudflare, sin tarjeta)
+COMPARTIR.ps1           lógica del lanzador anterior (actualiza data_nexatag/remote_allowlist.txt y enlace-actual.txt)
 index.html              interfaz por pestañas con guía "¿Cómo se usa?" en cada módulo
 css/styles.css          tema oscuro/dorado
 js/config.js            semillas verificadas (12-dic-2026), catálogo de contratos y enlaces oficiales
