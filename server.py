@@ -33,6 +33,7 @@ except Exception:
     imageio_ffmpeg = None
 
 PORT = int(os.environ.get("NEXATAG_PORT", "8765"))
+BIND = os.environ.get("NEXATAG_BIND", "127.0.0.1")
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(ROOT, "data_nexatag")
 TTS_DIR = os.path.join(DATA_DIR, "tts_cache")
@@ -102,6 +103,35 @@ _DISCORD_HOSTS = {
 _TG_TOKEN_RE = re.compile(r"^[0-9A-Za-z:_-]{10,160}$")
 _RATE = {}
 _RATE_LOCK = threading.Lock()
+
+
+def _extra_hosts():
+    """Hosts remotos permitidos SOLO si se configuran explícitamente.
+
+    Sirve para compartir el dashboard con una persona de confianza vía túnel
+    (Cloudflare/Tailscale): env NEXATAG_REMOTE_HOSTS o fichero local
+    data_nexatag/remote_allowlist.txt (un host por línea/coma). Vacío = solo loopback.
+    """
+    raw = os.environ.get("NEXATAG_REMOTE_HOSTS", "")
+    if not raw:
+        try:
+            with open(os.path.join(DATA_DIR, "remote_allowlist.txt"), encoding="utf-8") as fh:
+                raw = fh.read()
+        except Exception:
+            raw = ""
+    out = set()
+    for part in re.split(r"[\s,]+", raw or ""):
+        p = part.strip().lower().rstrip("/")
+        if not p:
+            continue
+        try:
+            parsed = urllib.parse.urlparse(p if "://" in p else "https://" + p)
+            h = (parsed.hostname or "").lower()
+            if h:
+                out.add(h)
+        except Exception:
+            pass
+    return out
 
 
 def _rate_ok(bucket: str, limit: int, window: float = 60.0) -> bool:
@@ -1510,6 +1540,12 @@ class NexaHandler(SimpleHTTPRequestHandler):
         origin = (self.headers.get("Origin") or "").strip().rstrip("/")
         if origin in (f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}"):
             return origin
+        try:
+            op = urllib.parse.urlparse(origin)
+            if op.scheme in ("http", "https") and (op.hostname or "").lower() in _extra_hosts():
+                return origin
+        except Exception:
+            pass
         return ""
 
     def end_headers(self):
@@ -1557,7 +1593,12 @@ class NexaHandler(SimpleHTTPRequestHandler):
             return False
         try:
             p = urllib.parse.urlparse("http://" + host)
-            return (p.hostname or "").lower() in ("127.0.0.1", "localhost") and p.port in (None, PORT)
+            name = (p.hostname or "").lower()
+            if name in ("127.0.0.1", "localhost"):
+                return p.port in (None, PORT)
+            if name in _extra_hosts():
+                return p.port in (None, PORT, 443)
+            return False
         except Exception:
             return False
 
@@ -1573,12 +1614,20 @@ class NexaHandler(SimpleHTTPRequestHandler):
         allowed = {f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}"}
         origin = (self.headers.get("Origin") or "").strip().rstrip("/")
         if origin:
-            return origin in allowed
+            if origin in allowed:
+                return True
+            try:
+                op = urllib.parse.urlparse(origin)
+                return op.scheme in ("http", "https") and (op.hostname or "").lower() in _extra_hosts()
+            except Exception:
+                return False
         referer = (self.headers.get("Referer") or "").strip()
         if referer:
             try:
                 rp = urllib.parse.urlparse(referer)
-                return f"{rp.scheme}://{rp.netloc}".lower() in allowed
+                if f"{rp.scheme}://{rp.netloc}".lower() in allowed:
+                    return True
+                return rp.scheme in ("http", "https") and (rp.hostname or "").lower() in _extra_hosts()
             except Exception:
                 return False
         return True
@@ -1826,7 +1875,7 @@ def main():
     t4 = threading.Thread(target=background_events_watcher, daemon=True)
     t4.start()
     try:
-        srv = ThreadingHTTPServer(("127.0.0.1", PORT), NexaHandler)
+        srv = ThreadingHTTPServer((BIND, PORT), NexaHandler)
     except OSError:
         sys.exit(0)
     print(f"NexaTag v4 Live Server running on http://127.0.0.1:{PORT}/index.html")
