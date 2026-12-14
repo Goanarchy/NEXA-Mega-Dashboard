@@ -1,6 +1,6 @@
-# NexaTag · Master Dashboard $NEXA (v4)
+# $NEXA Mega Dashboard
 
-Dashboard en vivo para **$NEXA** (@NexaMoney, CoinGecko `nexacoin`), 100% gratis, sin tarjeta ni API keys para datos de mercado/cadena. Las claves IA son opcionales y solo se usan en tu máquina.
+**NexaTag · Master Dashboard (v4)** para **$NEXA** (@NexaMoney, CoinGecko `nexacoin`), 100% gratis, sin tarjeta ni API keys para datos de mercado/cadena. Las claves IA son opcionales y solo se usan en tu máquina.
 
 ## Cómo abrirlo
 

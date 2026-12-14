@@ -2,7 +2,7 @@
 title Push Mega Dashboard to GitHub
 echo ======================================================================
 echo  Uploading NexaTag Master Dashboard ($NEXA) to GitHub
-echo  Repository: https://github.com/Goanarchy/Mega-Dashboard
+echo  Repository: https://github.com/Goanarchy/NEXA-Mega-Dashboard
 echo ======================================================================
 echo.
 echo Connecting to GitHub and pushing main branch...
@@ -12,7 +12,7 @@ echo.
 if %ERRORLEVEL% EQU 0 (
     echo ======================================================================
     echo  SUCCESS! Repository successfully pushed to GitHub:
-    echo  https://github.com/Goanarchy/Mega-Dashboard
+    echo  https://github.com/Goanarchy/NEXA-Mega-Dashboard
     echo ======================================================================
 ) else (
     echo ======================================================================
