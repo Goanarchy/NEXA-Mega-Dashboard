@@ -1,0 +1,30 @@
+# Operating System files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Temporary & Log files
+*.log
+*.tmp
+*.bak
+
+# Archives
+*.zip
+
+# Secretos y datos locales — NUNCA subir ni compartir
+data_nexatag/
+data_nexatag/ai_keys.json
+data_nexatag/wa_config.json
+data_nexatag/daily_config.json
+data_nexatag/ai_memory.json
+data_nexatag/dev_cache.json
+data_nexatag/dev_state.json
+data_nexatag/events_discovered.json
+data_nexatag/daily_status.json
+
+# Cachés regenerables
+data_nexatag/tts_cache/
+data_nexatag/daily/*.mp3
+data_nexatag/daily/*.png
+__pycache__/
+*.pyc

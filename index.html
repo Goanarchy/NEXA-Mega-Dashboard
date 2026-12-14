@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexaTag · Master Dashboard $NEXA</title>
+<link rel="icon" href="https://coin-images.coingecko.com/coins/images/28729/large/nexa_logo_200x200.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <!-- ===== PANEL LATERAL (MODO NOCHE POR DEFECTO) ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="side-top">
+      <div class="brand">
+        <img src="https://coin-images.coingecko.com/coins/images/28729/large/nexa_logo_200x200.png?1727102165" alt="NEXA">
+        <div class="side-hide">
+          <h1>NEXA<span>TAG</span></h1>
+          <small>$NEXA · @NexaMoney</small>
+        </div>
+      </div>
+      <button class="side-toggle" id="sideToggle" type="button" title="Contraer/expandir panel" aria-label="Contraer o expandir panel lateral">⇄</button>
+    </div>
+
+    <nav class="side-nav" id="sideNav">
+      <button type="button" class="side-btn active" data-view="mercado"><span class="ic">📊</span><span class="side-hide">Mercado &amp; Gráfico</span></button>
+      <button type="button" class="side-btn" data-view="explosivos"><span class="ic">🔥</span><span class="side-hide">INDICADORES EXPLOSIVOS</span><span class="tag-mini side-hide" id="sideExplTag">—</span></button>
+      <button type="button" class="side-btn" data-view="indicadores"><span class="ic">📈</span><span class="side-hide">Indicadores &amp; Voces IA</span></button>
+      <button type="button" class="side-btn" data-view="liquidez"><span class="ic">📖</span><span class="side-hide">Libro, Ballenas &amp; DEX/CEX</span></button>
+      <button type="button" class="side-btn" data-view="fragilidad"><span class="ic">🧪</span><span class="side-hide">Fragilidad &amp; Liquidez</span><span class="tag-mini side-hide" id="sideFragTag">—</span></button>
+      <button type="button" class="side-btn" data-view="cadena"><span class="ic">⛓️</span><span class="side-hide">Cadena, Vaults &amp; Explorer</span></button>
+      <button type="button" class="side-btn" data-view="mineria"><span class="ic">⛏️</span><span class="side-hide">Minería &amp; Emisión</span></button>
+      <button type="button" class="side-btn" data-view="eventos"><span class="ic">📅</span><span class="side-hide">Eventos &amp; C. Atrás</span></button>
+      <button type="button" class="side-btn" data-view="social"><span class="ic">🌐</span><span class="side-hide">REDES SOCIALES</span></button>
+      <button type="button" class="side-btn" data-view="desarrollo"><span class="ic">🛠️</span><span class="side-hide">Desarrollo en Vivo</span><span class="tag-mini side-hide" id="sideDevTag">—</span></button>
+      <button type="button" class="side-btn" data-view="alertas"><span class="ic">💬</span><span class="side-hide">Grupo &amp; Alertas</span></button>
+      <button type="button" class="side-btn" id="openWizardBtn" style="margin-top:6px; border-color:var(--line); color:var(--gold2)"><span class="ic">🧭</span><span class="side-hide">Guía Wizard</span></button>
+    </nav>
+
+    <div class="side-pulse side-hide">
+      <div class="row"><span class="small">PRECIO LIVE</span><b class="mono" id="sidePrice">—</b></div>
+      <div class="row"><span class="small">BLOQUE NEXA</span><b class="mono goldtxt" id="sideHeight">—</b></div>
+      <div class="row"><span class="small">EXPLOSIÓN</span><b class="mono" id="sideExpl">—</b></div>
+      <div class="row"><span class="small">TEMA</span><span class="mono" style="color:var(--cyan)">🌙 Modo Noche</span></div>
+    </div>
+  </aside>
+
+  <!-- ===== CONTENIDO PRINCIPAL ===== -->
+  <div class="app-main">
+    <header class="topbar">
+      <div class="pills">
+        <span class="pill"><span class="dot live" id="liveDot"></span><span id="liveText">EN VIVO</span></span>
+        <span class="pill"><span class="dot" id="dotMexc"></span><span id="stMexc">MEXC …</span></span>
+        <span class="pill"><span class="dot" id="dotRostrum"></span><span id="stRostrum">Rostrum …</span></span>
+        <span class="pill"><span class="dot" id="dotCg"></span><span id="stCg">CoinGecko …</span></span>
+        <span class="pill"><span class="dot" id="dotForum"></span><span id="stForum">Foro …</span></span>
+        <span class="pill"><span class="dot" id="dotGit"></span><span id="stGit">GitLab …</span></span>
+        <span class="pill"><span class="dot" id="dotProxy"></span><span id="stProxy">Proxy …</span></span>
+        <span class="pill" id="bgKeepAliveBadge" title="Web Worker + servidor local 24/7 activos incluso en segundo plano"><span class="dot live"></span><span>24/7 ACTIVO</span></span>
+        <button type="button" class="mini-btn" id="openWizardTopBtn" style="color:var(--gold2); border-color:var(--line)">🧭 Guía rápida</button>
+        <span class="pill mono" id="clock">--:--:--</span>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- BARRA TERMINAL EN VIVO SIEMPRE VISIBLE -->
+      <div class="card gold termbar" id="termbar">
+        <span class="dot warn" id="rostDot"></span>
+        <b id="rostStatus">ROSTRUM · conectando…</b>
+        <span class="tsep"></span><span class="small">ALTURA</span><b class="mono goldtxt" id="termHeight">—</b>
+        <span class="small" id="termBlockAge">—</span>
+        <span class="tsep"></span><span class="small">MEMPOOL</span><b class="mono" id="termMempool">—</b>
+        <span class="tsep"></span><span class="small">PRECIO</span><b class="mono" id="termPrice">—</b>
+        <span class="tsep"></span><span class="mono small" id="termClock">--:--:-- UTC</span>
+        <span class="flex1"></span>
+        <span class="small" id="termLastEvt">escaneando red segundo a segundo…</span>
+        <button type="button" class="mini-btn" id="jumpExplBtn">🔥 Ver Explosivos</button>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- PESTAÑA 1: MERCADO & GRÁFICO -->
+      <!-- ============================================================ -->
+      <div class="view-pane active" id="view-mercado">
+        <details class="card guide">
+          <summary>🧭 Cómo usar este dashboard (guía rápida en 3 pasos)</summary>
+          <div class="guide-grid">
+            <div class="feat"><h3>1 · Panel lateral por pestañas</h3><p>Cada utilidad vive en su propia pestaña a la izquierda: <b>Mercado &amp; Gráfico</b>, <b>INDICADORES EXPLOSIVOS</b>, <b>Indicadores &amp; Voces IA</b>, <b>Libro &amp; Ballenas</b>, <b>Cadena</b>, <b>REDES SOCIALES</b> y <b>Grupo &amp; Alertas</b>.</p></div>
+            <div class="feat"><h3>2 · Gráfico principal con Hitos &amp; Futuros</h3><p><b>NexaTag Hitos &amp; Velas</b> muestra histórico extendido en vivo con <b>líneas verticales</b> de lanzamientos, noticias, halving, desbloqueos y proyección 7D del Oráculo.</p></div>
+            <div class="feat"><h3>3 · Voces IA + Configuración Única de Grupo</h3><p>En <b>Indicadores &amp; Voces IA</b> comparas el Consejo y a Aurelio Rex. En <b>Grupo &amp; Alertas</b> conectas en un único panel tu chat grupal.</p></div>
+          </div>
+        </details>
+
+        <div class="hero">
+          <div class="card gold">
+            <h2>NEXA / USD · <b>$NEXA</b> <span class="badge" id="priceBadge">CONECTANDO</span></h2>
+            <details class="howto">
+              <summary>ℹ️ Cómo se usa esta tarjeta de mercado</summary>
+              <p>Precio en vivo tick-by-tick por MEXC WebSocket (`100ms`), cambios multi-plazo (`1h` a `1y`), Market Cap verificado entre CoinGecko y CoinMarketCap, Supply minado y distancia a ATH/ATL.</p>
+            </details>
+            <div class="price-row">
+              <div id="priceBig">$0.0000003814</div>
+              <div class="chip"><b>24H</b><span id="chgHero">—</span></div>
+              <div class="chip"><b>RANK CG</b><span id="rankHero">—</span></div>
+            </div>
+            <div class="changes">
+              <div class="chip"><b>1H</b><span id="chg1h">—</span></div>
+              <div class="chip"><b>24H</b><span id="chg24h">—</span></div>
+              <div class="chip"><b>7D</b><span id="chg7d">—</span></div>
+              <div class="chip"><b>14D</b><span id="chg14d">—</span></div>
+              <div class="chip"><b>30D</b><span id="chg30d">—</span></div>
+              <div class="chip"><b>1Y</b><span id="chg1y">—</span></div>
+            </div>
+            <div class="kpis">
+              <div class="kpi"><label>Market Cap (minado)</label><div class="v" id="kMcap">—</div><div class="s" id="kMcapSub">—</div></div>
+              <div class="kpi"><label>Volumen 24h</label><div class="v" id="kVol">—</div><div class="s" id="kVolNexa">—</div></div>
+              <div class="kpi"><label>Supply minado</label><div class="v" id="kSupply">—</div><div class="s" id="kSupplySub">—</div></div>
+              <div class="kpi"><label>ATH / ATL</label><div class="v" id="kAth">—</div><div class="s" id="kAthSub">—</div></div>
+            </div>
+            <p class="src-note mt14" id="marketNote">Conectando a MEXC en vivo…</p>
+          </div>
+
+          <div class="card converter">
+            <h2>Convertor <b>NEXA ⇄ USD + Impacto real</b></h2>
+            <details class="howto">
+              <summary>ℹ️ Cómo se usa el convertidor bidireccional</summary>
+              <p>Escribe arriba en <b>USD</b> para calcular cuántos NEXA obtienes, o escribe abajo en <b>NEXA</b> para calcular al instante su valor exacto en dólares y el <b>slippage real</b> sobre el libro de MEXC.</p>
+            </details>
+            <label>USD (USDT)</label>
+            <input id="convUsd" type="text" value="100" inputmode="decimal" placeholder="Ej. 100">
+            <div class="tf-row">
+              <button type="button" class="tf-btn" data-usd="25">$25</button>
+              <button type="button" class="tf-btn" data-usd="100">$100</button>
+              <button type="button" class="tf-btn" data-usd="500">$500</button>
+              <button type="button" class="tf-btn" data-usd="1000">$1K</button>
+            </div>
+            <div class="eq" id="convSwapBtn" title="Intercambiar foco">⇅</div>
+            <label>NEXA (escribe aquí para convertir a USD)</label>
+            <input id="convNexa" type="text" inputmode="decimal" placeholder="Ej. 100000000">
+            <div class="tf-row">
+              <button type="button" class="tf-btn" data-nexa="1000000">1M NEX</button>
+              <button type="button" class="tf-btn" data-nexa="10000000">10M NEX</button>
+              <button type="button" class="tf-btn" data-nexa="100000000">100M NEX</button>
+              <button type="button" class="tf-btn" data-nexa="1000000000">1B NEX</button>
+            </div>
+            <p class="src-note mt8" id="convNote">—</p>
+            <p class="small mt8" id="convSlipNote">Calculando impacto sobre el libro en vivo…</p>
+          </div>
+        </div>
+
+        <div class="grid-main">
+          <div class="card" id="chartCard">
+            <div class="chart-mode-bar">
+              <h2 style="margin:0">Gráfico en vivo <b>MEXC:NEXAUSDT</b> · <b id="tfLabel">1H</b> <span class="badge cy" id="tfBadge">NEXATAG HITOS · 1H</span></h2>
+              <div class="mode-tabs">
+                <button type="button" class="mode-btn active" id="btnModeLw">📍 NexaTag Hitos &amp; Velas</button>
+                <button type="button" class="mode-btn" id="btnModeTv">📈 TradingView Pro (En Vivo)</button>
+                <button type="button" class="mode-btn" id="btnChartFullscreen" title="Abrir gráfico en pantalla completa">⛶ Pantalla Completa</button>
+              </div>
+            </div>
+            <details class="howto">
+              <summary>ℹ️ Cómo se usa el gráfico</summary>
+              <p><b>NexaTag Hitos &amp; Velas</b> transmite velas en vivo por WebSocket 100ms e histórico extendido con <b>líneas verticales</b> para lanzamientos, releases, noticias y <b>eventos futuros con fecha</b> (halving, desbloqueos de vault y meta a 7 días del Oráculo). Si prefieres TradingView Pro, alterna el botón superior.</p>
+            </details>
+            <div class="tf-row" id="tfRow">
+              <button class="tf-btn" data-tf="5m">5m</button>
+              <button class="tf-btn" data-tf="15m">15m</button>
+              <button class="tf-btn active" data-tf="60m">1H</button>
+              <button class="tf-btn" data-tf="4h">4H</button>
+              <button class="tf-btn" data-tf="1d">1D</button>
+              <button class="tf-btn" data-tf="1W">1W</button>
+              <span id="lwControls" style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap">
+                <label class="tgl"><input type="checkbox" id="tglEma" checked> EMA</label>
+                <label class="tgl"><input type="checkbox" id="tglVol" checked> Vol</label>
+                <label class="tgl"><input type="checkbox" id="tglBb"> Bandas</label>
+                <label class="tgl"><input type="checkbox" id="tglFuture" checked> Líneas &amp; Futuros</label>
+              </span>
+            </div>
+            <div class="chart-status">
+              <span class="badge cy" id="wsBadge">MEXC WS · conectando…</span>
+              <span id="chartStatus">⏳ Cargando histórico extendido MEXC…</span>
+              <span class="small" id="tfExplain">Cada vela = 1 hora</span>
+              <button class="mini-btn" id="chartRetry" type="button" style="display:none">🔄 Reintentar</button>
+            </div>
+            <div id="tvChartWrap" style="display:none"><div id="tvWidgetBox"></div></div>
+            <div id="lwChartWrap">
+              <div class="lw-stage" id="lwStage">
+                <div id="mainChart"></div>
+                <canvas id="chartOverlay"></canvas>
+                <div class="lw-live-badge" id="lwLivePriceBadge" title="Precio MEXC en vivo sincronizado al tick con las velas"><span class="dot-live"></span><span id="lwLivePriceVal">—</span></div>
+              </div>
+              <div id="ohlcLegend">Cargando velas…</div>
+              <div class="evt-chips" id="eventChips"></div>
+            </div>
+          </div>
+
+          <div class="card card-signal">
+            <div>
+              <h2>Señal compuesta <b>0–100</b> <span class="badge" id="signalBadge">—</span></h2>
+              <details class="howto">
+                <summary>ℹ️ Cómo se interpreta la señal</summary>
+                <p>Combina SuperTrend, EMA20/50, MACD, ADX, RSI14, CVD y volumen para la temporalidad activa. <b>≥65:</b> impulso alcista · <b>≤44:</b> bajista.</p>
+              </details>
+              <div id="gaugeChart"></div>
+              <div id="signalLabel">—</div>
+            </div>
+            <div>
+              <ul class="reasons" id="signalReasons"><li>Calculando indicadores…</li></ul>
+              <p class="src-note mt8" id="signalNote">Cálculo local en vivo. No es asesoría financiera.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt14" id="posCard">
+          <h2>💼 Mi posición en <b>$NEXA</b> <span class="badge cy" id="posBadge">SOLO EN TU NAVEGADOR</span></h2>
+          <details class="howto">
+            <summary>ℹ️ Cómo se usa tu calculadora de posición</summary>
+            <p>Escribe cuántos NEXA tienes y tu coste medio por NEXA (o el total invertido). Todo se guarda <b>únicamente en este navegador</b> (localStorage): nunca se envía a ningún servidor. El impacto de vender todo se estima con el libro real de MEXC en vivo.</p>
+          </details>
+          <div class="frow">
+            <div><label for="posNexa">Tenencia (NEXA)</label><input id="posNexa" type="text" inputmode="decimal" placeholder="Ej. 100000000"></div>
+            <div><label for="posCost">Coste medio (USD por NEXA)</label><input id="posCost" type="text" inputmode="decimal" placeholder="Ej. 0.00000040 (opcional)"></div>
+            <div><label for="posInvested">o Total invertido (USD)</label><input id="posInvested" type="text" inputmode="decimal" placeholder="Ej. 250 (opcional)"></div>
+          </div>
+          <div class="kpis mt14">
+            <div class="kpi"><label>Valor actual</label><div class="v" id="posValue">—</div><div class="s" id="posValueSub">—</div></div>
+            <div class="kpi"><label>Ganancia / Pérdida</label><div class="v" id="posPnl">—</div><div class="s" id="posPnlPct">—</div></div>
+            <div class="kpi"><label>% del supply circulante</label><div class="v" id="posSupplyPct">—</div><div class="s">tu tenencia sobre el total minado</div></div>
+            <div class="kpi"><label>Si vendieras todo (slippage est.)</label><div class="v" id="posSellSlip">—</div><div class="s" id="posSellSlipSub">sobre el libro MEXC en vivo</div></div>
+          </div>
+          <p class="src-note mt8" id="posNote">Escribe tu tenencia arriba para ver el cálculo en vivo.</p>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- PESTAÑA 2: INDICADORES EXPLOSIVOS -->
+      <!-- ============================================================ -->
+      <div class="view-pane" id="view-explosivos">
+        <div class="sec-head"><h2>🔥 <b>INDICADORES EXPLOSIVOS</b> · Contratos &amp; Tabla de Red en Vivo</h2><div class="bar"></div><span class="badge" id="otcBadge">ROSTRUM · CONECTANDO…</span></div>
+
+        <div class="expl-hero">
+          <div class="card gold">
+            <h2>Termómetro <b>explosión temprana</b> <span class="badge" id="explosionBadge">calculando…</span></h2>
+            <details class="howto">
+              <summary>ℹ️ Cómo se usa el termómetro</summary>
+              <p>Puntúa de 0 a 100 la probabilidad técnica + on-chain de un movimiento fuerte inminente (TTM Squeeze, Z-Score de volumen, ballenas en tape, SuperTrend, StochRSI y actividad de contratos).</p>
+            </details>
+            <div class="price-row">
+              <div id="explosionScore" style="font-size:44px;font-weight:700;line-height:1">—</div>
+              <div><div id="explosionLabel" style="font-size:17px;font-weight:700">—</div><div class="small">≥65 = alerta máxima automática</div></div>
+            </div>
+            <div class="bookbar" style="height:12px"><div class="bid" id="explosionBar" style="width:0%"></div></div>
+            <ul class="reasons" id="explosionReasons"><li>Cargando piezas…</li></ul>
+          </div>
+
+          <div class="card">
+            <h2>Track de contratos en vivo <b>&amp; seguimiento</b></h2>
+            <details class="howto">
+              <summary>ℹ️ Cómo usar el track de contratos y semáforo 🚦</summary>
+              <p>Monitorea contratos P2ST (Nebula, plantillas NexScript), HODL Vaults y grandes carteras en tiempo real. Cuando detecta una plantilla P2ST nueva en la red, la agrega sola. Haz clic en cualquier fila para inspeccionar sus scripts y saldo vivo.</p>
+            </details>
+            <div style="max-height:300px; overflow-y:auto">
+              <table>
+                <thead><tr><th>Semáforo</th><th>Contrato / dirección vigilada</th><th class="num">Scripts</th><th class="num">Saldo vivo</th><th></th></tr></thead>
+                <tbody id="tplBody"></tbody>
+              </table>
+            </div>
+            <div id="tplDetail"><div class="evt empty">👆 Haz clic en cualquier contrato arriba para abrir su detalle en vivo.</div></div>
+            <form class="frow mt14" id="tplForm" onsubmit="return false">
+              <div><label>Nombre / etiqueta</label><input id="tplNameInput" type="text" placeholder="Ej. TokaDex / SimpleEscrow"></div>
+              <div><label>Hash plantilla (40/64 hex) o dirección nexa:…</label><input id="tplInput" type="text" spellcheck="false" placeholder="92f19350444fcfc584b30b03c6780926b4d6ce48"></div>
+            </form>
+            <div class="tf-row mt8">
+              <button class="btn" id="tplAdd" type="button">Seguir contrato / dirección</button>
+              <span class="small" id="tplNote">Suscrito en vivo vía Rostrum WSS.</span>
+            </div>
+            <div id="contractCatalogBox" class="proto-grid mt14" style="gap:8px"></div>
+          </div>
+        </div>
+
+        <div class="card gold mt14">
+          <h2>Tabla en movimiento segundo a segundo · <b>todas las transferencias y anomalías en vivo</b></h2>
+          <details class="howto">
+            <summary>ℹ️ Cómo leer la tabla en movimiento</summary>
+            <p>Muestra <b>en tiempo real</b> todas las transacciones de cada bloque de la red Nexa (transferencias normales, contratos NexScript, swaps OTC atómicos, tokens nativos, HODL Vaults, Rich List), más trades ballena de MEXC y anomalías de mercado/desarrollo. Cada evento nuevo entra arriba con destello dorado.</p>
+          </details>
+          <div class="radar-ctl">
+            <label>Umbral ballena USD <input id="otcWhaleUsd" type="number" min="1" step="1" value="25"></label>
+            <label class="chk inline"><input type="checkbox" id="otcPause"> Pausar tabla</label>
+            <span class="small" id="otcCount">0 movimientos en sesión</span>
+          </div>
+          <div class="filter-row" id="radarFilters">
+            <button type="button" class="flt-btn active" data-flt="all">Todo en vivo</button>
+            <button type="button" class="flt-btn" data-flt="tx">Transferencias Red</button>
+            <button type="button" class="flt-btn" data-flt="contract">Contratos P2ST</button>
+            <button type="button" class="flt-btn" data-flt="swap">Swaps OTC &amp; Tokens</button>
+            <button type="button" class="flt-btn" data-flt="market">Anomalías Mercado / Squeeze</button>
+            <button type="button" class="flt-btn" data-flt="whale">Ballenas &amp; Vaults</button>
+            <button type="button" class="flt-btn" data-flt="dev">GitLab &amp; Foro</button>
+          </div>
+          <div class="radar-table-wrap">
+            <table class="radar-table">
+              <thead>
+                <tr>
+                  <th>Fecha y Hora</th>
+                  <th>Tipo</th>
+                  <th>Origen / Bloque</th>
+                  <th>Movimiento / Detalle</th>
+                  <th class="num">Monto NEXA</th>
+                  <th class="num">Valor USD</th>
+                  <th>Tx / Fuente</th>
+                </tr>
+              </thead>
+              <tbody id="radarTableBody">
+                <tr><td colspan="7" class="empty">Conectando con Rostrum WSS y MEXC WS para streaming segundo a segundo…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- PESTAÑA 3: INDICADORES POTENTES & LAS VOCES DE LA IA -->
+      <!-- ============================================================ -->
+      <div class="view-pane" id="view-indicadores">
+        <div class="sec-head"><h2>📈 Indicadores <b>Potentes</b> &amp; 🏛️ <b>CONSEJO IA + EL ORÁCULO</b></h2><div class="bar"></div><span class="badge cy" id="indBadge">TF 1H</span></div>
+
+        <!-- CONSEJO DE LA IA + EL ORÁCULO -->
+        <div class="card gold">
+          <div class="chart-mode-bar" style="margin-bottom:6px">
+            <h2 style="margin:0">🏛️ <b>EL CONSEJO IA</b> · Personajes con Memoria, Semáforo, Voz Natural &amp; Oráculo</h2>
+            <div class="tf-row">
+              <button type="button" class="btn" id="aiAnalyzeAllBtn">⚡ Invocar Consejo (6) + Oráculo</button>
+              <button type="button" class="btn cy" id="voicePlayAllBtn">🔊 Escuchar Consejo + Oráculo</button>
+              <button type="button" class="mini-btn" id="voiceStopAllBtn">⏹ Detener voz</button>
+              <button type="button" class="btn ghost" id="aiClearMemBtn">🗑️ Limpiar memoria</button>
+            </div>
+          </div>
+          <details class="howto">
+            <summary>ℹ️ Metodología del Consejo y Reglas del Oráculo</summary>
+            <p>Los <b>6 miembros del Consejo</b> evalúan por igual velas <code>5m–1W</code>, los 12 indicadores, movimientos on-chain (Rostrum/contratos), redes sociales (YouTube, Foro, Reddit, Telegram, noticias) y su <b>memoria histórica</b> para redactar una opinión analítica profunda (con sección final <b>«Mi expertiz»</b>), su <b>Semáforo Corto/Mediano/Largo Plazo</b> y su cuadro de predicción a 7 días. <b>Aurelio Rex (El Oráculo)</b> solo se habilita cuando los <b>6 miembros</b> han emitido criterio, audita al consejo sin sesgo desde su conocimiento enciclopédico de Nexa y BTC, y ofrece voz neural natural.</p>
+          </details>
+          <div class="ai-foot-row" style="margin-bottom:6px">
+            <span class="small" id="aiMemorySummary">Cargando memoria histórica…</span>
+            <span class="badge cy" id="voiceStatusPill">🎙️ Voz Neural lista</span>
+          </div>
+          <div class="api-energy-panel" id="apiEnergyPanel">
+            <div class="api-energy-head">
+              <b>🔋 Energía &amp; Enfriamiento de APIs · <span id="apiEnergyPct">100%</span></b>
+              <span class="mono small" id="apiCooldownTxt" style="color:var(--green)">✅ 100% cargada · Listo para invocar al Consejo</span>
+            </div>
+            <div class="api-energy-track"><div class="api-energy-fill" id="apiEnergyBar" style="width:100%"></div></div>
+            <div class="api-energy-chips" id="apiHeatChips"></div>
+          </div>
+
+          <div class="ai-voices-grid">
+            <!-- MIEMBRO 1: Kairo Vance (Motor Cuántico Local) -->
+            <div class="ai-card active-ai" id="aiCardLocal">
+              <div class="ai-head">
+                <div class="ai-ident">
+                  <img class="ai-avatar" src="assets/avatars/kairo.jpg" alt="Kairo Vance">
+                  <div class="ai-name-wrap">
+                    <h3>Kairo Vance <span class="badge" id="aiBadgeLocal">SIEMPRE ACTIVO</span></h3>
+                    <div class="ai-role">Estratega Cuántico · Motor Local</div>
+                  </div>
+                </div>
+                <div class="voice-bar">
+                  <div class="voice-bars"><span></span><span></span><span></span><span></span></div>
+                  <button type="button" class="voice-btn" data-speak-ai="local">🔊 Escuchar</button>
+                  <button type="button" class="mini-btn" data-run-ai="local">🔄 Analizar</button>
+                </div>
+              </div>
+              <div class="ai-expert-chip">🎯 Mi expertiz: <b>Microestructura cuantitativa, Squeeze &amp; Orderflow</b> · Calculador frío con memoria</div>
+              <textarea class="ai-textarea" id="aiOutLocal" readonly placeholder="Generando análisis cuantitativo de Kairo Vance…"></textarea>
+              <div class="ai-sema">
+                <div class="sema-slot"><span class="lbl">Corto</span><span class="sema-pill neu" id="aiSemaShortLocal"><i></i>—</span></div>
+                <div class="sema-slot"><span class="lbl">Mediano</span><span class="sema-pill neu" id="aiSemaMidLocal"><i></i>—</span></div>
+                <div class="sema-slot"><span class="lbl">Largo</span><span class="sema-pill neu" id="aiSemaLongLocal"><i></i>—</span></div>
+              </div>
+              <div class="ai-pred-box">
+                <div class="ai-pred-title">📦 Predicción Final · Kairo Vance (7 días)</div>
+                <div class="ai-pred-val" id="aiPredLocal">—</div>
+                <div class="ai-foot-row"><span class="small" id="aiMemLocal">Memoria: 0 registro(s)</span></div>
+              </div>
+            </div>
+
+            <!-- MIEMBRO 2: Iris Solís (Google Gemini 3.8 Flash) -->
+            <div class="ai-card" id="aiCardGemini">
+              <div class="ai-head">
+                <div class="ai-ident">
+                  <img class="ai-avatar" src="assets/avatars/iris.jpg" alt="Iris Solís">
+                  <div class="ai-name-wrap">
+                    <h3>Iris Solís <span class="badge cy" id="aiBadgeGemini">LISTA PARA KEY</span></h3>
+                    <div class="ai-role">Cronista de Ecosistema · Gemini 3.5 Flash</div>
+                  </div>
+                </div>
+                <div class="voice-bar">
+                  <div class="voice-bars"><span></span><span></span><span></span><span></span></div>
+                  <button type="button" class="voice-btn" data-speak-ai="gemini">🔊 Escuchar</button>
+                  <a class="mini-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">API Key ↗</a>
+                </div>
+              </div>
+              <div class="ai-expert-chip">🎯 Mi expertiz: <b>Ecosistema Nexa, GitLab, Foro, Redes y Catalizadores</b> · Observadora estratégica</div>
+              <div class="ai-key-row">
+                <input type="password" id="aiKeyGemini" placeholder="Clave API de Google Gemini (AQ... o AIza...)">
+                <button type="button" class="mini-btn" data-run-ai="gemini">▶ Analizar</button>
+              </div>
+              <textarea class="ai-textarea" id="aiOutGemini" readonly placeholder="Pulsa ▶ Analizar (o Invocar Consejo) para escuchar la tesis fundamentada de Iris Solís sobre el ecosistema y el mercado de Nexa."></textarea>
+              <div class="ai-sema">
+                <div class="sema-slot"><span class="lbl">Corto</span><span class="sema-pill neu" id="aiSemaShortGemini"><i></i>—</span></div>
+                <div class="sema-slot"><span class="lbl">Mediano</span><span class="sema-pill neu" id="aiSemaMidGemini"><i></i>—</span></div>
+                <div class="sema-slot"><span class="lbl">Largo</span><span class="sema-pill neu" id="aiSemaLongGemini"><i></i>—</span></div>
+              </div>
+              <div class="ai-pred-box">
+                <div class="ai-pred-title">📦 Predicción Final · Iris Solís (7 días)</div>
+                <div class="ai-pred-val" id="aiPredGemini">—</div>
+                <div class="ai-foot-row"><span class="small" id="aiMemGemini">Memoria: 0 registro(s)</span></div>
+              </div>
+            </div>
+
+            <!-- MIEMBRO 3: Soren Kael (NVIDIA Nemotron 3.5 Super 120B) -->
+            <div class="ai-card" id="aiCardNvidia">
+              <div class="ai-head">
+                <div class="ai-ident">
+                  <img class="ai-avatar" src="assets/avatars/soren.jpg" alt="Soren Kael">
+                  <div class="ai-name-wrap">
+                    <h3>Soren Kael <span class="badge cy" id="aiBadgeNvidia">LISTA PARA KEY</span></h3>
+                    <div class="ai-role">Ingeniero de Volatilidad · NVIDIA NIM</div>
+                  </div>
+                </div>
+                <div class="voice-bar">
+                  <div class="voice-bars"><span></span><span></span><span></span><span></span></div>
+                  <button type="button" class="voice-btn" data-speak-ai="nvidia">🔊 Escuchar</button>
+                  <a class="mini-btn" href="https://build.nvidia.com/" target="_blank" rel="noopener">API Key ↗</a>
+                </div>
+              </div>
+              <div class="ai-expert-chip">🎯 Mi expertiz: <b>Compresión de Volatilidad, SuperTrend &amp; Estructura MTF</b> · Metódico y preciso</div>
+              <div class="ai-key-row" style="flex-wrap:wrap">
+                <select id="nvidiaModel" title="Modelo NVIDIA NIM para Soren Kael">
+                  <option value="nvidia/nemotron-3.5-super-vl-120b-a12b">Nemotron 3.5 Super (120B ⭐)</option>
+                  <option value="nvidia/nemotron-3.5-lightning-30b-a3b">Nemotron 3.5 Lightning (30B)</option>
+                  <option value="nvidia/nemotron-3-ultra-550b-a55b">Nemotron-3 Ultra (550B Thinking)</option>
+                </select>
+                <input type="password" id="aiKeyNvidia" placeholder="Clave NVIDIA NIM (nvapi-...)">
+                <button type="button" class="mini-btn" data-run-ai="nvidia">▶ Analizar</button>
+              </div>
+              <textarea class="ai-textarea" id="aiOutNvidia" readonly placeholder="Pulsa ▶ Analizar para leer la tesis analítica de Soren Kael sobre volatilidad, patrones MTF y confluencias on-chain."></textarea>
+              <div class="ai-sema">
+                <div class="sema-slot"><span class="lbl">Corto</span><span class="sema-pill neu" id="aiSemaShortNvidia"><i></i>—</span></div>
+                <div class="sema-slot"><span class="lbl">Mediano</span><span class="sema-pill neu" id="aiSemaMidNvidia"><i></i>—</span></div>
+                <div class="sema-slot"><span class="lbl">Largo</span><span class="sema-pill neu" id="aiSemaLongNvidia"><i></i>—</span></div>
+              </div>
+              <div class="ai-pred-box">
+                <div class="ai-pred-title">📦 Predicción Final · Soren Kael (7 días)</div>
+                <div class="ai-pred-val" id="aiPredNvidia">—</div>
+                <div class="ai-foot-row"><span class="small" id="aiMemNvidia">Memoria: 0 registro(s)</span></div>
+              </div>
+            </div>
+
+            <!-- MIEMBRO 4: Dante Vex (Groq · GPT-OSS 120B) -->
+            <div class="ai-card" id="aiCardGroq">
+              <div class="ai-head">
+                <div class="ai-ident">
+                  <img class="ai-avatar" src="assets/avatars/dante.jpg" alt="Dante Vex">
+                  <div class="ai-name-wrap">
+                    <h3>Dante Vex <span class="badge cy" id="aiBadgeGroq">LISTA PARA KEY</span></h3>
+                    <div class="ai-role">Cazador de Ballenas · Groq GPT-OSS 120B</div>
+                  </div>
+                </div>
+                <div class="voice-bar">
+                  <div class="voice-bars"><span></span><span></span><span></span><span></span></div>
+                  <button type="button" class="voice-btn" data-speak-ai="groq">🔊 Escuchar</button>
+                  <a class="mini-btn" href="https://console.groq.com/keys" target="_blank" rel="noopener">API Key ↗</a>
+                </div>
+              </div>
+              <div class="ai-expert-chip">🎯 Mi expertiz: <b>Tape Reading, Ballenas MEXC &amp; Trampas de Liquidez</b> · Directo e incisivo</div>
+              <div class="ai-key-row">
+                <input type="password" id="aiKeyGroq" placeholder="Clave API de Groq (gsk_...)">
+                <button type="button" class="mini-btn" data-run-ai="groq">▶ Analizar</button>
+              </div>
+              <textarea class="ai-textarea" id="aiOutGroq" readonly placeholder="Pulsa ▶ Analizar para obtener la lectura directa de Dante Vex sobre el flujo agresor, ballenas y orden real del libro."></textarea>
+              <div class="ai-sema">
+                <div class="sema-slot"><span class="lbl">Corto</span><span class="sema-pill neu" id="aiSemaShortGroq"><i></i>—</span></div>
+                <div class="sema-slot"><span class="lbl">Mediano</span><span class="sema-pill neu" id="aiSemaMidGroq"><i></i>—</span></div>
+                <div class="sema-slot"><span class="lbl">Largo</span><span class="sema-pill neu" id="aiSemaLongGroq"><i></i>—</span></div>
+              </div>
+              <div class="ai-pred-box">
+                <div class="ai-pred-title">📦 Predicción Final · Dante Vex (7 días)</div>
+                <div class="ai-pred-val" id="aiPredGroq">—</div>
+                <div class="ai-foot-row"><span class="small" id="aiMemGroq">Memoria: 0 registro(s)</span></div>
+              </div>
+            </div>
+
+            <!-- MIEMBRO 5: Lin Mei (Groq · Qwen 3.8 27B) -->
+            <div class="ai-card" id="aiCardGroq_qwen">
+              <div class="ai-head">
+                <div class="ai-ident">
+                  <img class="ai-avatar" src="assets/avatars/linmei.jpg" alt="Lin Mei">
+                  <div class="ai-name-wrap">
+                    <h3>Lin Mei <span class="badge cy" id="aiBadgeGroq_qwen">LISTA PARA KEY</span></h3>
+                    <div class="ai-role">Estratega Macro &amp; Wyckoff · Qwen 3.8 27B</div>
+                  </div>
+                </div>
+                <div class="voice-bar">
+                  <div class="voice-bars"><span></span><span></span><span></span><span></span></div>
+                  <button type="button" class="voice-btn" data-speak-ai="groq_qwen">🔊 Escuchar</button>
+                  <a class="mini-btn" href="https://console.groq.com/keys" target="_blank" rel="noopener">API Key ↗</a>
+                </div>
+              </div>
+              <div class="ai-expert-chip">🎯 Mi expertiz: <b>Fases Wyckoff, Ciclos Halving &amp; Correlación BTC</b> · Serena y metódica</div>
+              <div class="ai-key-row">
+                <input type="password" id="aiKeyGroq_qwen" placeholder="Clave Groq para Qwen 3.8 (usa la clave Groq arriba si está vacía)">
+                <button type="button" class="mini-btn" data-run-ai="groq_qwen">▶ Analizar</button>
+              </div>
+              <textarea class="ai-textarea" id="aiOutGroq_qwen" readonly placeholder="Pulsa ▶ Analizar para leer la tesis de Lin Mei sobre la fase Wyckoff actual, emisión PoW y contexto Bitcoin/macro."></textarea>
+              <div class="ai-sema">
+                <div class="sema-slot"><span class="lbl">Corto</span><span class="sema-pill neu" id="aiSemaShortGroq_qwen"><i></i>—</span></div>
+                <div class="sema-slot"><span class="lbl">Mediano</span><span class="sema-pill neu" id="aiSemaMidGroq_qwen"><i></i>—</span></div>
+                <div class="sema-slot"><span class="lbl">Largo</span><span class="sema-pill neu" id="aiSemaLongGroq_qwen"><i></i>—</span></div>
+              </div>
+              <div class="ai-pred-box">
+                <div class="ai-pred-title">📦 Predicción Final · Lin Mei (7 días)</div>
+                <div class="ai-pred-val" id="aiPredGroq_qwen">—</div>
+                <div class="ai-foot-row"><span class="small" id="aiMemGroq_qwen">Memoria: 0 registro(s)</span></div>
+              </div>
+            </div>
+
+            <!-- MIEMBRO 6: Nyx Sterling (OpenRouter Auto) -->
+            <div class="ai-card" id="aiCardOpenrouter">
+              <div class="ai-head">
+                <div class="ai-ident">
+                  <img class="ai-avatar" src="assets/avatars/nyx.jpg" alt="Nyx Sterling">
+                  <div class="ai-name-wrap">
+                    <h3>Nyx Sterling <span class="badge cy" id="aiBadgeOpenrouter">LISTA PARA KEY</span></h3>
+                    <div class="ai-role">Auditora Contrarian · OpenRouter Nemotron Lightning</div>
+                  </div>
+                </div>
+                <div class="voice-bar">
+                  <div class="voice-bars"><span></span><span></span><span></span><span></span></div>
+                  <button type="button" class="voice-btn" data-speak-ai="openrouter">🔊 Escuchar</button>
+                  <a class="mini-btn" href="https://openrouter.ai/keys" target="_blank" rel="noopener">API Key ↗</a>
+                </div>
+              </div>
+              <div class="ai-expert-chip">🎯 Mi expertiz: <b>Tesis Contrarian, Debilidades &amp; Asimetría Riesgo/Beneficio</b> · Crítica e implacable</div>
+              <div class="ai-key-row">
+                <input type="password" id="aiKeyOpenrouter" placeholder="Clave API de OpenRouter (sk-or-v1-...)">
+                <button type="button" class="mini-btn" data-run-ai="openrouter">▶ Analizar</button>
+              </div>
+              <textarea class="ai-textarea" id="aiOutOpenrouter" readonly placeholder="Pulsa ▶ Analizar para conocer la contra-tesis de Nyx Sterling y los riesgos ocultos o divergencias que el mercado subestima."></textarea>
+              <div class="ai-sema">
+                <div class="sema-slot"><span class="lbl">Corto</span><span class="sema-pill neu" id="aiSemaShortOpenrouter"><i></i>—</span></div>
+                <div class="sema-slot"><span class="lbl">Mediano</span><span class="sema-pill neu" id="aiSemaMidOpenrouter"><i></i>—</span></div>
+                <div class="sema-slot"><span class="lbl">Largo</span><span class="sema-pill neu" id="aiSemaLongOpenrouter"><i></i>—</span></div>
+              </div>
+              <div class="ai-pred-box">
+                <div class="ai-pred-title">📦 Predicción Final · Nyx Sterling (7 días)</div>
+                <div class="ai-pred-val" id="aiPredOpenrouter">—</div>
+                <div class="ai-foot-row"><span class="small" id="aiMemOpenrouter">Memoria: 0 registro(s)</span></div>
+              </div>
+            </div>
+
+            <!-- ORÁCULO: Aurelio Rex (Nemotron-3 Ultra 550B Thinking) -->
+            <div class="ai-card ai-oracle" id="aiCardOracle">
+              <div class="ai-head">
+                <div class="ai-ident">
+                  <img class="ai-avatar" src="assets/avatars/aurelio.jpg" alt="Aurelio Rex · El Oráculo">
+                  <div class="ai-name-wrap">
+                    <h3>🔮 Aurelio Rex · El Oráculo <span class="badge" style="color:var(--purple); border-color:rgba(192,132,252,.5)" id="aiBadgeOracle">BLOQUEADO (0/6)</span></h3>
+                    <div class="ai-role">Gran Estratega &amp; Especialista Enciclopédico en Nexa / BTC · NVIDIA Nemotron-3 Ultra 550B</div>
+                  </div>
+                </div>
+                <div class="voice-bar">
+                  <div class="voice-bars"><span></span><span></span><span></span><span></span></div>
+                  <button type="button" class="voice-btn" data-speak-ai="oracle">🔊 Escuchar al Oráculo</button>
+                  <span class="badge" id="oracleGateBadge">🔒 Consejo 0/6</span>
+                </div>
+              </div>
+              <div class="ai-expert-chip">⚖️ <b>Regla estricta:</b> Se habilita solo tras reunir las <b>6 tesis del Consejo</b>. Su criterio no se sesga por ninguna IA: evalúa velas, patrones clásicos/Wyckoff, NexaPoW/Bitcoin Unlimited/P2ST/NexScript, BTC y todas las fuentes con rigor absoluto.</div>
+              <div class="ai-key-row" style="flex-wrap:wrap">
+                <select id="oracleModel" title="Motor de máximo razonamiento para Aurelio Rex">
+                  <option value="nvidia|nvidia/nemotron-3-ultra-550b-a55b">NVIDIA Nemotron-3 Ultra 550B (Thinking ON · Máximo Razonamiento ⭐)</option>
+                  <option value="gemini|gemini-3.5-flash">Google Gemini 3.5 Flash</option>
+                  <option value="groq|openai/gpt-oss-120b">Groq · GPT-OSS 120B</option>
+                  <option value="groq|qwen/qwen3.8-27b">Groq · Qwen 3.8 27B</option>
+                  <option value="openrouter|nvidia/nemotron-3-ultra-550b-a55b:free">OpenRouter · Nemotron Ultra 550B Free</option>
+                  <option value="sambanova|gpt-oss-120b">SambaNova · GPT-OSS 120B (requiere cuenta activa)</option>
+                  <option value="mistral|mistral-medium-2604">Mistral Directa (requiere presupuesto en console.mistral.ai)</option>
+                </select>
+                <input type="password" id="aiKeyOracle" placeholder="Clave opcional dedicada (toma automáticamente la clave del motor seleccionado)">
+                <button type="button" class="btn" id="btnRunOracle" disabled>🔒 Invocar al Oráculo (0/6)</button>
+                <button type="button" class="mini-btn" id="btnRunOracleLocal" disabled title="Síntesis determinista local cuando los 6 del Consejo estén listos">⚡ Síntesis Local</button>
+              </div>
+
+              <!-- Ventana del Oráculo con Animación Nano Banana 3 / Gemini Neon + Barra de Llenado -->
+              <div class="oracle-out-wrap" id="oracleOutWrap">
+                <textarea class="ai-textarea" id="aiOutOracle" readonly placeholder="Completa primero el análisis de los 6 miembros del Consejo (Kairo, Iris, Soren, Dante, Lin Mei y Nyx). En cuanto estén los 6 listos, Aurelio Rex se desbloqueará para emitir su dictamen quirúrgico sin sesgo."></textarea>
+                <div class="oracle-think-overlay" id="oracleThinkOverlay" aria-hidden="true">
+                  <div class="oracle-prism-bg"></div>
+                  <div class="oracle-shimmer-sweep"></div>
+                  <div class="oracle-orb-shell">
+                    <div class="oracle-orb-glow"></div>
+                    <div class="oracle-orb-ring"></div>
+                    <img class="oracle-orb-avatar" src="assets/avatars/aurelio.jpg" alt="Aurelio Rex">
+                    <span class="gemini-star-badge" aria-hidden="true">
+                      <svg viewBox="0 0 32 32" width="34" height="34">
+                        <defs>
+                          <linearGradient id="gemStarGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#00f2fe"/>
+                            <stop offset="50%" stop-color="#a855f7"/>
+                            <stop offset="100%" stop-color="#ec4899"/>
+                          </linearGradient>
+                        </defs>
+                        <path fill="url(#gemStarGrad)" d="M16 1 C17.6 10.5 21.5 14.4 31 16 C21.5 17.6 17.6 21.5 16 31 C14.4 21.5 10.5 17.6 1 16 C10.5 14.4 14.4 10.5 16 1 Z"/>
+                      </svg>
+                    </span>
+                  </div>
+                  <div class="oracle-subthink" id="oracleThinkSub">Consultando a Aurelio Rex…</div>
+                  <div class="oracle-fill-wrap">
+                    <div class="oracle-think-bar"><i id="oracleProgressFill"></i></div>
+                    <div class="oracle-fill-pct" id="oracleProgressPct">0%</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ai-sema">
+                <div class="sema-slot"><span class="lbl">Corto Plazo</span><span class="sema-pill neu" id="aiSemaShortOracle"><i></i>—</span></div>
+                <div class="sema-slot"><span class="lbl">Mediano Plazo</span><span class="sema-pill neu" id="aiSemaMidOracle"><i></i>—</span></div>
+                <div class="sema-slot"><span class="lbl">Largo Plazo</span><span class="sema-pill neu" id="aiSemaLongOracle"><i></i>—</span></div>
+              </div>
+              <div class="ai-pred-box">
+                <div class="ai-pred-title">🔮 📦 Veredicto &amp; Predicción Final · Aurelio Rex (7 días)</div>
+                <div class="ai-pred-val" id="aiPredOracle">—</div>
+                <div class="ai-foot-row"><span class="small" id="aiMemOracle">Memoria: 0 registro(s)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRACK RECORD: PREDICCIONES DEL CONSEJO VS PRECIO REAL -->
+        <div class="card gold mt14" id="predCard">
+          <h2>🎯 Predicciones del Consejo <b>vs precio real</b> <span class="badge" id="predBadge">CARGANDO…</span></h2>
+          <details class="howto">
+            <summary>ℹ️ Cómo leer el gráfico de predicciones</summary>
+            <p>La <b>línea dorada continua</b> es el precio real (velas 1D de MEXC). Cada <b>línea punteada de color</b> es la predicción a 7 días de un miembro del Consejo (o del Oráculo): sale de su precio de entrada y apunta a su objetivo a 7 días. Cuando una predicción vence, la tabla de abajo la puntúa contra el precio real de ese día (dirección acertada y error %). Pasa el ratón por las líneas o usa la leyenda para aislar a cada voz.</p>
+          </details>
+          <div id="predChart" style="height:380px"></div>
+          <div style="overflow-x:auto">
+            <table class="mt8">
+              <thead><tr><th>Voz</th><th>Fecha</th><th class="num">Entrada</th><th>Pred. 7D</th><th class="num">Objetivo</th><th>Vence</th><th>Puntuación / estado</th></tr></thead>
+              <tbody id="predScoreBody"><tr><td colspan="7" class="small">Cargando memoria de predicciones…</td></tr></tbody>
+            </table>
+          </div>
+          <p class="src-note mt8" id="predNote">Las predicciones se guardan solas cada vez que una voz analiza (memoria del servidor). Una predicción se puntúa cuando cumple sus 7 días.</p>
+        </div>
+
+        <!-- MATRIZ MTF -->
+        <div class="card mt14">
+          <h2>Matriz Multi-Temporalidad <b>(confluencia 5m → 1W en vivo)</b> <span class="badge cy" id="mtfBadge">ACTUALIZANDO</span></h2>
+          <details class="howto">
+            <summary>ℹ️ Cómo leer la Matriz MTF</summary>
+            <p>Resume en vivo las 6 temporalidades principales de MEXC. Cuando `15m + 1H + 4H` coinciden en `ALCISTA` o en `SQUEEZE ON`, la señal tiene mucha mayor probabilidad.</p>
+          </details>
+          <div style="overflow-x:auto">
+            <table class="mtf-table">
+              <thead><tr><th>TF</th><th class="num">Precio</th><th><span class="has-tip" data-tip="SuperTrend (ATR × 3)|Señala la tendencia dominante: ALCISTA si el precio cierra sobre el piso dinámico; BAJISTA si perfora debajo.">SuperTrend</span></th><th><span class="has-tip" data-tip="TTM Squeeze|Mide compresión de volatilidad cuando Bollinger entra en Keltner. SQUEEZE ON suele preceder un movimiento explosivo.">TTM Squeeze</span></th><th class="num"><span class="has-tip" data-tip="RSI 14|Fuerza relativa: >70 sobrecompra posible, <30 sobreventa, >50 dominio alcista.">RSI 14</span></th><th class="num"><span class="has-tip" data-tip="ADX 14|Fuerza real de tendencia (no dirección): <20 mercado lateral, >25 tendencia fuerte en marcha.">ADX 14</span></th><th class="num"><span class="has-tip" data-tip="RVOL (Volumen Relativo)|Compara el volumen de la vela actual contra el promedio reciente. ≥2× confirma interés real institucional o ballena.">RVOL</span></th><th>Veredicto</th></tr></thead>
+              <tbody id="mtfBody"><tr><td colspan="8" class="small">Consultando 6 temporalidades en vivo…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 12 INDICADORES POTENTES -->
+        <div class="card mt14">
+          <h2>Suite de 12 indicadores <b>de alta potencia</b></h2>
+          <details class="howto">
+            <summary>ℹ️ Cómo usar los 12 indicadores</summary>
+            <p>Calculados en el navegador con cada vela y tick: <b>TTM Squeeze</b> (compresión previa a ruptura), <b>CVD</b> (flujo comprador vs vendedor), <b>SuperTrend</b>, <b>ADX</b> (fuerza real &gt;25), <b>StochRSI</b>, <b>RSI + Divergencia</b>, <b>Z-Score Volumen</b>, <b>OBV</b>, <b>MACD</b>, <b>Bollinger %B</b>, <b>ATR%</b> y <b>VWAP Rolling</b>.</p>
+          </details>
+          <div id="indGrid"></div>
+        </div>
+
+        <div class="card mt14">
+          <h2>Precio + EMAs + Bollinger + SuperTrend <b>(USD ×10⁻⁶)</b></h2>
+          <div id="indChart"></div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- PESTAÑA 4: LIBRO, BALLENAS & EXCHANGES -->
+      <!-- ============================================================ -->
+      <div class="view-pane" id="view-liquidez">
+        <div class="sec-head"><h2>📖 Liquidez, <b>Libro MEXC &amp; Ballenas</b></h2><div class="bar"></div><span class="badge cy" id="bookBadge">EN VIVO</span></div>
+        <div class="grid-2" style="margin-top:0">
+          <div class="card">
+            <h2>Libro de órdenes MEXC <b>&amp; Slippage real</b></h2>
+            <details class="howto">
+              <summary>ℹ️ Cómo usar el libro y el slippage</summary>
+              <p>En $NEXA el libro es delgado: aquí ves el porcentaje de presión compradora/vendedora y cuánto mueve el precio comprar $100, $500 o $1,000 de golpe.</p>
+            </details>
+            <div class="bookbar"><div class="bid" id="bookBarBid" style="width:50%"></div><div class="ask" id="bookBarAsk" style="width:50%"></div></div>
+            <p class="small" id="bookStats">Conectando al libro de MEXC…</p>
+            <div class="slip-grid">
+              <div class="slip-box"><label>COMPRA $100</label><div class="v" id="slip100">—</div></div>
+              <div class="slip-box"><label>COMPRA $500</label><div class="v" id="slip500">—</div></div>
+              <div class="slip-box"><label>COMPRA $1,000</label><div class="v" id="slip1000">—</div></div>
+              <div class="slip-box"><label>VENTA $500</label><div class="v" id="slipSell500">—</div></div>
+            </div>
+            <table class="mt8">
+              <thead><tr><th>BID (compra)</th><th class="num">NEXA</th><th class="num">USD</th><th>ASK (venta)</th><th class="num">NEXA</th><th class="num">USD</th></tr></thead>
+              <tbody id="bookBody"><tr><td colspan="6" class="small">…</td></tr></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>Cinta de ballenas MEXC <b>en vivo (100ms)</b> <span class="badge" id="whaleBadge">MEXC tape</span></h2>
+            <details class="howto">
+              <summary>ℹ️ Cómo usar la cinta de ballenas</summary>
+              <p>Cada orden agresora ejecutada en MEXC en vivo. Baja el umbral a `$5`–`$25` para ver quién está absorbiendo liquidez al instante.</p>
+            </details>
+            <div class="frow">
+              <div><label>Umbral mínimo (USD)</label><input id="whaleThreshold" type="number" step="any" min="0" value="10"></div>
+              <div><label>Presión del tape</label><div class="mono" id="whaleStats" style="padding-top:10px;font-size:12px">—</div></div>
+            </div>
+            <div class="feed mt14" id="whaleFeed"><div class="empty">Esperando operaciones en vivo de MEXC…</div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Exchanges &amp; Arbitraje <b>NEXA/USDT</b> <span class="badge cy" id="exchBadge">CoinGecko</span></h2>
+            <table>
+              <thead><tr><th>Exchange</th><th class="num">Precio</th><th class="num">Spread %</th><th class="num">Vol 24h USD</th><th class="num">Prof. ±2%</th></tr></thead>
+              <tbody id="exchBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Señales técnicas automáticas <b>&amp; Volumen por exchange</b></h2>
+            <div id="exchChart"></div>
+            <div class="feed mt8" id="signalFeed" style="max-height:220px"><div class="empty">Las señales automáticas aparecerán aquí.</div></div>
+          </div>
+        </div>
+
+        <div class="card gold mt14">
+          <h2>🏦 Flujos hacia/desde <b>exchanges</b> <span class="badge cy" id="flowBadge">MONITOREANDO</span></h2>
+          <details class="howto">
+            <summary>ℹ️ Cómo leer los flujos CEX</summary>
+            <p>Saldo vivo vía Rostrum de las direcciones etiquetadas como <b>liquidez de exchanges</b> en la configuración verificada. Un ingreso grande a una wallet CEX suele anticipar ventas; una salida grande, retirada/acumulación. Verifica siempre la etiqueta en el explorador antes de actuar.</p>
+          </details>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Dirección etiquetada</th><th class="num">Saldo vivo</th><th class="num">Valor USD</th><th class="num">Δ sesión</th><th class="num">Δ ~1h</th><th>Enlace</th></tr></thead>
+              <tbody id="flowBody"><tr><td colspan="6" class="small">Esperando saldos en vivo de Rostrum…</td></tr></tbody>
+            </table>
+          </div>
+          <p class="src-note mt8" id="flowNote">Muestreo cada 60 s en tu navegador; alerta automática si una wallet mueve ≥ $1,000 o ≥ 0.5% entre muestras.</p>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- PESTAÑA: FRAGILIDAD & LIQUIDEZ -->
+      <!-- ============================================================ -->
+      <div class="view-pane" id="view-fragilidad">
+        <div class="sec-head"><h2>🧪 Fragilidad &amp; <b>Liquidez</b> · ¿Se puede mover $NEXA?</h2><div class="bar"></div><span class="badge cy" id="fragBadge">CALCULANDO…</span></div>
+        <div class="grid-2" style="margin-top:0">
+          <div class="card gold">
+            <h2>Índice de fragilidad <b>0–100</b> <span class="mono small" id="fragLabel">—</span></h2>
+            <details class="howto">
+              <summary>ℹ️ Cómo se calcula</summary>
+              <p>Suma penalizaciones por <b>spread</b> bid/ask, <b>profundidad ±2%</b> del libro MEXC, <b>turnover</b> (volumen 24h ÷ capitalización), <b>días para rotar el 1% del supply</b> y <b>slippage de una compra de $1,000</b>. 100 = mercado vacío y manipulable con poco dinero. Es una foto del libro en este instante, no una predicción.</p>
+            </details>
+            <div id="fragGauge" style="height:230px"></div>
+            <ul class="reasons" id="fragReasons"><li>Esperando libro y volumen en vivo…</li></ul>
+          </div>
+          <div>
+            <div class="kpis" style="margin-top:0">
+              <div class="kpi"><label>Spread bid/ask</label><div class="v" id="fragSpread">—</div><div class="s">MEXC&nbsp;NEXA/USDT en vivo</div></div>
+              <div class="kpi"><label>Profundidad ±2%</label><div class="v" id="fragDepth2">—</div><div class="s">bids + asks hasta ±2% del precio</div></div>
+              <div class="kpi"><label>Turnover 24h</label><div class="v" id="fragTurnover">—</div><div class="s">volumen ÷ capitalización</div></div>
+              <div class="kpi"><label>Días para rotar 1% supply</label><div class="v" id="fragDays1pct">—</div><div class="s">al volumen 24h actual</div></div>
+              <div class="kpi"><label>Slippage compra $1,000</label><div class="v" id="fragSlip1000">—</div><div class="s">sobre el libro MEXC</div></div>
+              <div class="kpi"><label>Slippage venta $5,000</label><div class="v" id="fragSlipSell5k">—</div><div class="s">sobre el libro MEXC</div></div>
+            </div>
+            <div class="card mt14">
+              <h2>Lectura rápida <b>para decidir tamaño</b></h2>
+              <p class="small" id="fragReading">Conectando…</p>
+              <p class="src-note mt8" id="fragNote">Recalcula cada 5 s con libro, ticker y capitalización en vivo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- PESTAÑA 5: CADENA, VAULTS & EXPLORADOR -->
+      <!-- ============================================================ -->
+      <div class="view-pane" id="view-cadena">
+        <div class="sec-head"><h2>⛓️ Cadena <b>Nexa</b> · On-Chain &amp; Protocolo</h2><div class="bar"></div><span class="badge" id="chainBadge">ROSTRUM EN VIVO</span></div>
+        <div class="card gold">
+          <details class="howto">
+            <summary>ℹ️ Cómo usar el panel on-chain</summary>
+            <p>Altura, Dificultad (decodificada desde `bits`), Hashrate estimado, Chainwork, bloques con minero/volumen, saldos de la Rich List y estado de HODL Vaults se calculan en vivo desde Rostrum WSS.</p>
+          </details>
+          <div class="kpis" style="margin-top:0">
+            <div class="kpi"><label>Altura</label><div class="v" id="chHeight">—</div><div class="s" id="chHeightSub">—</div></div>
+            <div class="kpi"><label>Hashrate est.</label><div class="v" id="chHashrate">—</div><div class="s" id="chHashrateSub">—</div></div>
+            <div class="kpi"><label>Dificultad</label><div class="v" id="chDiff">—</div><div class="s" id="chDiffSub">—</div></div>
+            <div class="kpi"><label>Transacciones</label><div class="v" id="chTxs">—</div><div class="s" id="chTxsSub">—</div></div>
+            <div class="kpi"><label>HODL Vaults</label><div class="v" id="chVaults">—</div><div class="s" id="chVaultsSub">—</div></div>
+            <div class="kpi"><label>UTXO set</label><div class="v" id="chUtxo">—</div><div class="s" id="chUtxoSub">—</div></div>
+            <div class="kpi"><label>QC Resilience</label><div class="v" id="chQc">—</div><div class="s" id="chQcSub">—</div></div>
+            <div class="kpi"><label>Chainwork / datos</label><div class="v" id="chWork">—</div><div class="s" id="chWorkSub">—</div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Bloques recientes <b>· en vivo</b></h2>
+            <table><thead><tr><th>Bloque</th><th>Fecha y Hora</th><th>Minero</th><th class="num">Txs</th><th class="num">Volumen NEX</th></tr></thead><tbody id="blocksBody"></tbody></table>
+          </div>
+          <div class="card">
+            <h2>Desbloqueos HODL Vault <b>en vivo</b></h2>
+            <table><thead><tr><th>Dirección vault</th><th class="num">Bloque</th><th class="num">Saldo vivo</th><th class="num">Estado / ETA*</th></tr></thead><tbody id="unlocksBody"></tbody></table>
+            <h2 class="mt14">Suministro <b>minado vs máx. 21T</b></h2>
+            <div id="supplyChart"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Rich List <b>(saldos en vivo)</b></h2>
+            <table><thead><tr><th>#</th><th>Dirección</th><th class="num">Balance</th><th class="num">%</th><th class="num">Últ. bloque</th></tr></thead><tbody id="richBody"></tbody></table>
+          </div>
+          <div class="card">
+            <h2>Tokens nativos <b>en Nexa</b></h2>
+            <table><thead><tr><th>Token</th><th class="num">Transfers</th><th class="num">Holders</th><th class="num">Supply / Docs</th></tr></thead><tbody id="tokensBody"></tbody></table>
+            <h2 class="mt14">Watchlist de direcciones <b>propia</b></h2>
+            <form id="watchForm" class="frow">
+              <div><label for="watchLabel">Etiqueta</label><input id="watchLabel" type="text" placeholder="Ej. Mi vault"></div>
+              <div><label for="watchAddr">Dirección Nexa</label><input id="watchAddr" type="text" required placeholder="nexa:q…"></div>
+              <button class="btn" type="submit">Añadir</button>
+            </form>
+            <div id="watchList" class="mt8"></div>
+            <div id="signersList" class="mt8"></div>
+            <span class="small" id="releaseNameInline" style="display:none"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- PESTAÑA: MINERÍA & EMISIÓN -->
+      <!-- ============================================================ -->
+      <div class="view-pane" id="view-mineria">
+        <div class="sec-head"><h2>⛏️ Minería &amp; <b>Emisión</b> NexaPoW</h2><div class="bar"></div><span class="badge" id="mineBadge">ROSTRUM · ESPERANDO…</span></div>
+        <div class="card gold">
+          <details class="howto">
+            <summary>ℹ️ Cómo leer la presión minera</summary>
+            <p>Todo NEXA nuevo nace en la recompensa por bloque. Multiplicamos la recompensa real del último bloque (leída on-chain) por los bloques/día observados: eso es la <b>emisión diaria que los mineros pueden vender</b>. Compárala con el volumen comprador de 24h: si la emisión supera al volumen, hay presión vendedora estructural aunque el precio suba.</p>
+          </details>
+          <div class="kpis" style="margin-top:0">
+            <div class="kpi"><label>Altura en vivo</label><div class="v" id="miHeight">—</div><div class="s" id="miHeightSub">Rostrum WSS</div></div>
+            <div class="kpi"><label>Recompensa / bloque</label><div class="v" id="miReward">—</div><div class="s">leída del coinbase on-chain</div></div>
+            <div class="kpi"><label>Bloques / día est.</label><div class="v" id="miBlocksDay">—</div><div class="s" id="miAvgBlock">—</div></div>
+            <div class="kpi"><label>Emisión diaria</label><div class="v" id="miEmissionDay">—</div><div class="s" id="miEmissionUsd">—</div></div>
+            <div class="kpi"><label>Presión minera vs volumen</label><div class="v" id="miPressure">—</div><div class="s" id="miVol24">—</div></div>
+            <div class="kpi"><label>Hashrate / dificultad</label><div class="v" id="miHashrate">—</div><div class="s" id="miDiff">—</div></div>
+            <div class="kpi"><label>Circulante minado</label><div class="v" id="miCirc">—</div><div class="s" id="miPctMax">—</div></div>
+            <div class="kpi"><label>Próximo halving</label><div class="v" id="miNextHalving">—</div><div class="s">1º: 1-may-2026 → 5M NEX/bloq</div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Pools <b>recientes</b> <span class="small">(últimos bloques en vivo)</span></h2>
+            <div id="miPoolChart" style="height:220px"></div>
+            <table class="mt8"><thead><tr><th>Minero / pool</th><th class="num">Bloques</th><th class="num">Share</th><th>Último bloque</th></tr></thead><tbody id="miPoolsBody"><tr><td colspan="4" class="small">Esperando bloques de Rostrum…</td></tr></tbody></table>
+          </div>
+          <div class="card">
+            <h2>Desbloqueos HODL Vault <b>próximos</b></h2>
+            <table><thead><tr><th>Vólt / dirección</th><th class="num">Bloque</th><th class="num">Cuenta atrás</th><th>Enlace</th></tr></thead><tbody id="miUnlocksBody"><tr><td colspan="4" class="small">Calculando con la altura en vivo…</td></tr></tbody></table>
+            <h2 class="mt14">Era de emisión <b>actual</b></h2>
+            <table><thead><tr><th>Era</th><th class="num">Recompensa</th><th>Estado</th></tr></thead><tbody id="miSchedBody"></tbody></table>
+          </div>
+        </div>
+        <p class="src-note mt8" id="miNote">La recompensa se re-lee del último bloque cada minuto cuando Rostrum está conectado; sin conexión se muestran los valores del snapshot verificado (dic-2026).</p>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- PESTAÑA 6: REDES SOCIALES (DENTRO DE LA HERRAMIENTA) -->
+      <!-- ============================================================ -->
+      <div class="view-pane" id="view-social">
+        <div class="sec-head"><h2>🌐 <b>REDES SOCIALES</b> &amp; Comunidad en Vivo ($NEXA)</h2><div class="bar"></div><span class="badge cy" id="newsBadge">EN VIVO</span></div>
+
+        <div class="card gold">
+          <details class="howto">
+            <summary>ℹ️ Cómo monitorear redes sociales dentro de la herramienta</summary>
+            <p>Integra directamente <b>YouTube oficial (`@nexacoin` Atom RSS)</b>, <b>Foro oficial (`forum.nexa.org`)</b>, <b>Google News `$NEXA` RSS</b>, <b>Sentimiento CoinGecko + CoinMarketCap</b>, <b>GitLab `nexa/*`</b> y enlaces directos a <b>X</b> (`@NexaMoney`), Telegram y Reddit.</p>
+          </details>
+          <div class="kpis" style="margin-top:0">
+            <div class="kpi"><label>Watchlist CoinGecko</label><div class="v" id="socCgWatch">—</div><div class="s">usuarios siguiendo (en vivo)</div></div>
+            <div class="kpi"><label>Sentimiento CoinGecko</label><div class="v" id="socCgSent">—</div><div class="s">votos positivos (en vivo)</div></div>
+            <div class="kpi"><label>X @NexaMoney</label><div class="v">—</div><div class="s"><a href="https://x.com/NexaMoney" target="_blank" rel="noopener">Abrir perfil ↗</a></div></div>
+            <div class="kpi"><label>Rank CMC / CG</label><div class="v" id="socRanks">—</div><div class="s">actualizado en vivo</div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- YouTube @nexacoin en vivo -->
+          <div class="card">
+            <h2>▶️ YouTube oficial <b>@nexacoin (RSS en vivo)</b></h2>
+            <div class="feed" id="ytFeed"><div class="empty">Cargando últimos videos de @nexacoin…</div></div>
+          </div>
+
+          <!-- X / Twitter + Google News $NEXA -->
+          <div class="card">
+            <h2>📰 Prensa &amp; Conversación <b>$NEXA en vivo (Google News + X)</b></h2>
+            <div class="tf-row" style="margin-bottom:10px">
+              <a class="btn cy" href="https://x.com/NexaMoney" target="_blank" rel="noopener">X @NexaMoney ↗</a>
+              <a class="btn ghost" href="https://twitter.com/search?q=$NEXA&f=live" target="_blank" rel="noopener">En vivo $NEXA en X ↗</a>
+              <a class="btn ghost" href="https://t.me/nexacoin" target="_blank" rel="noopener">Telegram ↗</a>
+              <a class="btn ghost" href="https://www.reddit.com/r/Nexa/" target="_blank" rel="noopener">Reddit r/Nexa ↗</a>
+            </div>
+            <div class="feed" id="gnewsFeed"><div class="empty">Cargando menciones y noticias en vivo…</div></div>
+          </div>
+        </div>
+
+        <div class="card mt14">
+          <h2>🗞️ Foro oficial <b>forum.nexa.org (en vivo)</b></h2>
+          <div id="newsGrid"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>🦊 Desarrollo GitLab <b>nexa/* en vivo</b></h2>
+            <div id="releaseCard" class="feat"></div>
+            <div class="feed mt8" id="devEventsFeed" style="max-height:220px"><div class="empty">Cargando actividad reciente…</div></div>
+          </div>
+          <div class="card">
+            <h2>🔗 Repositorios &amp; Canales oficiales</h2>
+            <div class="soc-grid" id="reposGrid"></div>
+            <div class="soc-grid mt14" id="socialGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- PESTAÑA 6B: DESARROLLO EN VIVO (TODOS LOS REPOSITORIOS NEXA) -->
+      <!-- ============================================================ -->
+      <div class="view-pane" id="view-desarrollo">
+        <div class="sec-head"><h2>🛠️ <b>Desarrollo en Vivo</b> · Todos los Repositorios Nexa (Verificación cada 1h)</h2><div class="bar"></div><span class="badge cy" id="devLiveBadge">SINCRONIZANDO…</span></div>
+
+        <div class="card gold">
+          <details class="howto">
+            <summary>ℹ️ Cómo funciona el radar de desarrollo cada hora</summary>
+            <p>Monitorea automáticamente <b>todos los repositorios del ecosistema Nexa en GitLab</b> (<code>nexa/*</code>, <code>wallywallet/*</code>, <code>VotePeer</code>: nodo completo, explorador, Rostrum, NexScript, Otoplo, librerías TypeScript/Kotlin/Python, MCP y especificaciones). Revisa cada <b>1 hora</b> en segundo plano y genera alertas exactas con fecha, hora, autor y archivo/cambio modificado.</p>
+          </details>
+          <div class="kpis" style="margin-top:0">
+            <div class="kpi"><label>Repositorios vigilados</label><div class="v" id="devRepoCount">—</div><div class="s">ecosistema completo GitLab</div></div>
+            <div class="kpi"><label>Última verificación</label><div class="v" id="devLastCheck" style="font-size:13px">—</div><div class="s">actualización automática cada 1h</div></div>
+            <div class="kpi"><label>Próximo chequeo</label><div class="v" id="devNextCheck" style="font-size:13px">—</div><div class="s">activo 24/7 en segundo plano</div></div>
+            <div class="kpi"><label>Alertas nuevas detectadas</label><div class="v" id="devNewCount">0</div><div class="s">enviadas también al Radar / Grupo</div></div>
+          </div>
+          <div class="tf-row mt14">
+            <button type="button" class="btn" id="btnDevCheckNow">🔄 Verificar todos los repositorios ahora</button>
+            <input type="text" id="devRepoFilter" aria-label="Filtrar repositorios, autor o cambio" placeholder="Filtrar por repositorio, autor o cambio…" style="flex:1; min-width:220px; padding:8px 11px; border-radius:10px; border:1px solid var(--line2); background:#070b15; color:var(--txt); font-size:12px">
+          </div>
+        </div>
+
+        <div class="card mt14">
+          <h2>🔔 Alertas y modificaciones recientes <b>(Fecha, Hora, Autor y Cambio)</b></h2>
+          <div class="radar-table-wrap">
+            <table class="radar-table">
+              <thead>
+                <tr>
+                  <th>Fecha y Hora</th>
+                  <th>Repositorio / Rama</th>
+                  <th>Quién modificó</th>
+                  <th>Qué modificó</th>
+                  <th>Commit</th>
+                </tr>
+              </thead>
+              <tbody id="devCommitsBody"><tr><td colspan="5" class="small">Escaneando repositorios oficiales de Nexa…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card mt14">
+          <h2>📚 Catálogo vivo de <b>todos los repositorios del ecosistema Nexa</b></h2>
+          <div class="radar-table-wrap" style="max-height:420px">
+            <table class="radar-table">
+              <thead>
+                <tr>
+                  <th>Repositorio</th>
+                  <th>Descripción</th>
+                  <th>Rama</th>
+                  <th>Última actividad</th>
+                  <th>Enlace</th>
+                </tr>
+              </thead>
+              <tbody id="devAllReposBody"><tr><td colspan="5" class="small">Cargando lista completa de repositorios…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- ============================================================ -->
+      <!-- PESTAÑA: EVENTOS & CUENTAS ATRÁS -->
+      <!-- ============================================================ -->
+      <div class="view-pane" id="view-eventos">
+        <div class="sec-head"><h2>📅 Eventos Nexa <b>&amp; Cuentas Atrás</b></h2><div class="bar"></div><span class="badge cy" id="evBadge">INVESTIGANDO…</span></div>
+        <div class="card gold">
+          <details class="howto">
+            <summary>ℹ️ Cómo se puebla esta sección</summary>
+            <p><b>Históricos:</b> hitos verificados del proyecto. <b>Futuros:</b> roadmap oficial (etiquetado como estimación), desbloqueos HODL Vault calculados en vivo desde Rostrum, y <b>hallazgos de la investigación diaria automática</b> del servidor (Foro, GitLab milestones, Google News y YouTube): solo se aceptan fechas futuras <b>explícitas y reales</b> con enlace a la fuente. Nada se inventa.</p>
+          </details>
+          <div class="kpis" style="margin-top:0">
+            <div class="kpi"><label>Próximo evento</label><div class="v" id="evNextLabel" style="font-size:15px">—</div><div class="s" id="evNextDate">—</div></div>
+            <div class="kpi"><label>Cuenta atrás</label><div class="v mono" id="evNextCount" style="color:var(--gold2)">—</div><div class="s" id="evNextSource">—</div></div>
+            <div class="kpi"><label>Eventos futuros</label><div class="v" id="evFutureCount">—</div><div class="s">con cuenta atrás activa</div></div>
+            <div class="kpi"><label>Históricos</label><div class="v" id="evHistCount">—</div><div class="s">hitos verificados</div></div>
+            <div class="kpi"><label>Descubiertos hoy</label><div class="v" id="evDiscCount">—</div><div class="s" id="evCheckedAt">investigación diaria 24h</div></div>
+          </div>
+          <button class="btn mt14" id="evRefresh" type="button">🔎 Investigar ahora (Foro · GitLab · Noticias · YouTube)</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>⏳ Próximos <b>eventos</b></h2>
+            <div style="overflow-x:auto"><table><thead><tr><th>Fecha</th><th>Evento</th><th class="num">Cuenta atrás</th><th>Fuente</th></tr></thead><tbody id="evFutureBody"><tr><td colspan="4" class="small">Reuniendo eventos…</td></tr></tbody></table></div>
+          </div>
+          <div class="card">
+            <h2>🆕 Descubiertos por la <b>investigación diaria</b></h2>
+            <div style="overflow-x:auto"><table><thead><tr><th>Fecha</th><th>Hallazgo</th><th class="num">Cuenta atrás</th><th>Fuente</th></tr></thead><tbody id="evDiscBody"><tr><td colspan="4" class="small">Sin hallazgos futuros todavía. El servidor re-investiga cada 24 h.</td></tr></tbody></table></div>
+            <p class="src-note mt8">Fuentes: foro.nexa.org · GitLab (grupo nexa, milestones) · Google News $NEXA · YouTube @nexacoin. Solo fechas futuras explícitas con enlace.</p>
+          </div>
+        </div>
+
+        <div class="card mt14">
+          <h2>📜 Histórico <b>verificado</b> de Nexa</h2>
+          <div style="overflow-x:auto"><table><thead><tr><th>Fecha</th><th>Hito</th><th>Tipo</th></tr></thead><tbody id="evHistBody"><tr><td colspan="3" class="small">Cargando…</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 7: CONFIGURACIÓN ÚNICA DE GRUPO & ALERTAS -->
+      <!-- ============================================================ -->
+      <div class="view-pane" id="view-alertas">
+        <div class="sec-head"><h2>💬 Configuración Única · <b>Chat Grupal</b> &amp; Alertas 24/7</h2><div class="bar"></div></div>
+        <div class="grid-2" style="margin-top:0">
+          <div class="card gold" style="grid-column:1 / -1">
+            <h2>💬 Conexión Centralizada al <b>Grupo / Chat</b> (Telegram · Discord · WhatsApp Personal)</h2>
+            <details class="howto" open>
+              <summary>ℹ️ Paso a paso: cómo agregar la herramienta a tu chat grupal</summary>
+              <p><b>En Telegram (recomendado para Arte Ilustrado + Audio del Oráculo):</b><br>
+              1) Abre <code>@BotFather</code> en Telegram, envía <code>/newbot</code>, ponle nombre (ej. <i>NexaTag Oráculo</i>) y copia el <b>Token</b> abajo.<br>
+              2) Entra a tu <b>chat grupal de Telegram</b> → toca <b>Agregar miembros</b> → busca tu nuevo bot y agrégalo (si el grupo restringe envíos, dale permiso de enviar mensajes/multimedia).<br>
+              3) Escribe cualquier mensaje corto en el grupo (ej. <code>hola nexa</code>) y presiona el botón <b>🔍 Detectar Grupo</b> abajo: la herramienta capturará sola el Chat ID sin buscar códigos.<br>
+              <b>En Discord:</b> en tu canal grupal ve a Ajustes del canal → Integraciones → Webhooks → Nuevo Webhook → copia la URL y pégala abajo.<br>
+              <b>Alertas automáticas:</b> Desde este único panel <code>server.py</code> envía al grupo alertas ≥4%, explosiones ≥65, reglas de precio, resúmenes horarios y el <b>Arte + Audio diario del Consejo y Oráculo</b> a la hora programada.</p>
+            </details>
+
+            <div class="frow">
+              <div><label for="tgToken">Token de Bot Telegram (@BotFather)</label><input id="tgToken" type="password" placeholder="123456789:AA..."></div>
+              <div>
+                <label>Chat ID del Grupo Telegram (ej. -1001234567890)</label>
+                <div style="display:flex; gap:6px; align-items:center">
+                  <input id="tgChatId" type="text" placeholder="-100...">
+                  <button class="mini-btn" type="button" id="btnDetectTgChat" title="Busca grupos recientes donde agregaste el bot">🔍 Detectar Grupo</button>
+                </div>
+              </div>
+            </div>
+            <div class="frow mt8">
+              <div><label for="dcWebhook">Discord Webhook URL del grupo (opcional)</label><input id="dcWebhook" type="password" placeholder="https://discord.com/api/webhooks/..."></div>
+              <div><label>Hora envío diario (Consejo + Oráculo Arte &amp; Audio)</label><input id="dailyTime" type="time" value="20:00"></div>
+            </div>
+            <div class="frow mt8">
+              <div><label>WhatsApp personal CallMeBot (solo texto opcional, ej. +573001234567)</label><input id="waPhone" type="tel" placeholder="+57 300 123 4567"></div>
+              <div><label for="waKey">APIKEY CallMeBot personal (opcional)</label><input id="waKey" type="password" spellcheck="false" placeholder="Tu APIKEY de CallMeBot"></div>
+            </div>
+
+            <div class="mt8" style="display:flex; flex-wrap:wrap; gap:14px">
+              <label class="chk" style="margin:0"><input type="checkbox" id="dailyEnabled"> Activar envío diario automático (Arte PNG + Audio del Oráculo al grupo)</label>
+              <label class="chk" style="margin:0"><input type="checkbox" id="waAuto" checked> Alertas automáticas 24/7 (movimiento ≥4%, ballenas y reglas)</label>
+              <label class="chk" style="margin:0"><input type="checkbox" id="waDigestAuto" checked> Resumen horario en punto al grupo</label>
+            </div>
+
+            <div class="tf-row mt14">
+              <button class="btn" type="button" id="btnTestGroup">📨 Probar conexión en el Grupo ahora</button>
+              <button class="btn cy" type="button" id="btnDailyPreview">🎨 Vista Previa (Arte + Audio)</button>
+              <button class="btn" type="button" id="btnDailyRunNow">🚀 Ejecutar Consejo + Oráculo y Enviar al Grupo Ya</button>
+              <button class="btn ghost" type="button" id="waDigestPreview">👁 Ver texto resumen horario</button>
+              <button class="btn ghost" type="button" id="waDigestNow">📩 Enviar resumen horario ya</button>
+              <a class="mini-btn" id="btnDailyDownloadArt" href="/api/daily/latest-art" download="nexa_analisis_diario.png" style="display:none">⬇ Descargar Arte PNG</a>
+            </div>
+            <span class="small mt8" id="waStatus" style="display:block">Configura arriba el Bot de Telegram del grupo y/o Discord Webhook para activar todos los envíos desde este único panel.</span>
+            <span class="small mt8" id="dailyStatusTxt" style="display:block">Sin ejecuciones automáticas registradas aún.</span>
+            <pre id="digestPreview" class="cmd" style="display:none; white-space:pre-wrap; margin-top:10px"></pre>
+            <div id="dailyPreviewBox" class="mt14" style="display:none; border:1px solid var(--line); border-radius:14px; padding:12px; background:#050814">
+              <div class="ai-foot-row" style="margin-bottom:10px">
+                <b style="color:var(--gold2); font-size:12.5px">🖼️ Arte Ilustrado Diario &amp; 🔊 Audio de Aurelio Rex (El Oráculo)</b>
+                <audio id="dailyAudioPlayer" controls style="height:34px; max-width:380px"></audio>
+              </div>
+              <img id="dailyArtImg" alt="Arte diario Nexa" style="width:100%; max-width:780px; border-radius:12px; border:1px solid var(--line2); display:block; margin:0 auto">
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Reglas personales de precio <b>(disparan al Grupo + PC)</b></h2>
+            <form id="alertForm">
+              <div class="frow">
+                <div><label>Condición</label>
+                  <select id="alType">
+                    <option value="price_gte">Precio ≥ valor</option>
+                    <option value="price_lte">Precio ≤ valor</option>
+                    <option value="chg_gte">Cambio 24h ≥ %</option>
+                    <option value="chg_lte">Cambio 24h ≤ %</option>
+                  </select></div>
+                <div><label>Valor</label><input id="alValue" type="number" step="any" required placeholder="0.00000050"></div>
+              </div>
+              <div class="mt8"><label class="small">Etiqueta</label><input id="alLabel" type="text" placeholder="Ej. Rompe resistencia" style="width:100%;margin-top:5px;padding:9px;border-radius:10px;border:1px solid var(--line2);background:#070b15;color:var(--txt)"></div>
+              <label class="chk"><input type="checkbox" id="alNotify" checked> Notificación del navegador</label>
+              <div class="tf-row">
+                <button class="btn" type="submit">Guardar regla</button>
+                <button class="btn ghost" type="button" id="btnNotify">Permiso navegador</button>
+              </div>
+            </form>
+            <div id="alertList" class="mt14"></div>
+          </div>
+
+          <div class="card">
+            <h2>Estado de todas las fuentes <b>en vivo</b></h2>
+            <details class="howto">
+              <summary>ℹ️ Transparencia de datos</summary>
+              <p>Aquí ves en tiempo real qué conexiones están activas (WebSockets MEXC 100ms, Rostrum WSS, Proxy local <code>server.py</code>, CoinGecko, Foro y GitLab).</p>
+            </details>
+            <table>
+              <thead><tr><th>Fuente</th><th>Qué alimenta</th><th>Estado</th><th>Última resp.</th></tr></thead>
+              <tbody id="sourcesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <footer id="fuentes">
+        <b>NexaTag v4</b> — Master Dashboard en vivo de $NEXA (@NexaMoney · CoinGecko <span class="mono">nexacoin</span>).<br>
+        Gráfico: TradingView Pro (`MEXC:NEXAUSDT`) + modo Hitos · Mercado 100ms: MEXC WS + Proxy local · On-Chain &amp; Contratos: Rostrum WSS · Sociales: YouTube RSS, Google News, Foro Discourse, GitLab · Consejo IA, El Oráculo con Voz Neural y Rutina Diaria al Grupo.<br>
+        Esto no es asesoría financiera ni garantía de precio.
+      </footer>
+    </main>
+  </div>
+</div>
+
+<!-- ===== WIZARD INTERACTIVO DE TAMAÑO FIJO ===== -->
+<div class="wiz-backdrop" id="wizardModal" role="dialog" aria-modal="true" aria-labelledby="wizTitle">
+  <div class="wiz-modal">
+    <div class="wiz-head">
+      <h3 id="wizTitle">🧭 Guía Paso a Paso · NexaTag Dashboard</h3>
+      <div class="tf-row">
+        <span class="badge" id="wizStepBadge">Paso 1 / 7</span>
+        <button type="button" class="mini-btn" id="wizCloseBtn">✕ Cerrar</button>
+      </div>
+    </div>
+    <div class="wiz-body">
+      <div class="wiz-visual" id="wizVisual"></div>
+      <div class="wiz-info">
+        <h4 id="wizHeading">—</h4>
+        <p id="wizDesc">—</p>
+        <ul class="wiz-steps-list" id="wizList"></ul>
+      </div>
+    </div>
+    <div class="wiz-foot">
+      <button type="button" class="btn ghost" id="wizPrevBtn">← Anterior</button>
+      <div class="wiz-dots" id="wizDots"></div>
+      <div class="tf-row">
+        <button type="button" class="btn cy" id="wizGoTabBtn">Ir a esta pestaña ↗</button>
+        <button type="button" class="btn" id="wizNextBtn">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-zone" id="toasts"></div>
+<div class="global-tip" id="globalTipBox" role="tooltip"></div>
+
+<script defer src="https://s3.tradingview.com/tv.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script defer src="js/config.js"></script>
+<script defer src="js/livechain.js"></script>
+<script defer src="js/app.js"></script>
+</body>
+</html>
