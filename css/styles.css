@@ -556,15 +556,127 @@ footer{margin-top:26px; border-top:1px solid var(--line2); padding-top:14px; col
   .sidebar .side-hide{display:none}
 }
 @media(max-width:680px){
+  /* ===== MÓVIL: compacto, deslizable y sin desbordamiento horizontal ===== */
+  html,body{overflow-x:hidden; overflow-x:clip}
+  body{-webkit-tap-highlight-color:transparent}
+  button{touch-action:manipulation}
+  img,svg{max-width:100%}
   .app-shell{flex-direction:column}
-  .sidebar{width:100%; height:auto; position:relative; border-right:0; border-bottom:1px solid var(--line)}
+  .wrap{padding:10px 12px calc(30px + env(safe-area-inset-bottom, 0px))}
+  .card{padding:12px; border-radius:14px; min-width:0}
+  .card h2{letter-spacing:.18em}
+  .sec-head h2{font-size:13px; letter-spacing:.14em}
+
+  /* Sidebar compacta: marca + fila de pestañas deslizable (1 sola línea) */
+  .sidebar{width:100%; height:auto; position:relative; border-right:0; border-bottom:1px solid var(--line); padding:10px 12px 4px; overflow:visible}
   .sidebar .side-hide{display:inline}
-  .side-nav{flex-direction:row; flex-wrap:wrap}
-  .side-btn{width:auto; flex:1 1 auto}
-  #newsGrid,.soc-grid,#indGrid,.ai-sema{grid-template-columns:1fr}
-  .wiz-body{grid-template-columns:1fr}
-  .wiz-visual{height:190px}
-  #mainChart,.lw-stage,#tvChartWrap,#tvWidgetBox{height:420px}
+  .sidebar .side-pulse.side-hide{display:none}
+  .side-top{padding-bottom:8px}
+  .brand img{width:32px; height:32px}
+  .brand h1{font-size:15px}
+  .side-toggle{display:none}
+  .side-nav{
+    flex-direction:row; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden;
+    margin-top:8px; padding:2px 2px 8px; gap:6px;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity;
+  }
+  .side-nav::-webkit-scrollbar{display:none}
+  .side-btn{width:auto; flex:0 0 auto; white-space:nowrap; min-height:44px; padding:10px 14px; font-size:13px; scroll-snap-align:start}
+  .side-btn .tag-mini{font-size:9px; padding:2px 6px}
+  #openWizardBtn{margin-top:0 !important}
+
+  /* Topbar: estados en fila deslizable de 1 línea (no ocupa media pantalla) */
+  .topbar{padding:8px 10px}
+  .pills{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding-bottom:2px}
+  .pills::-webkit-scrollbar{display:none}
+  .pill{flex:0 0 auto; white-space:nowrap}
+  .pills .mini-btn{flex:0 0 auto; white-space:nowrap; min-height:36px}
+  #clock{margin-left:0}
+
+  /* Nada empuja el ancho: rejillas que encogen de verdad + hijos sin min-width */
+  .hero,.grid-2,.ai-voices-grid,.expl-hero,.proto-grid,.guide-grid,#newsGrid,.soc-grid,#indGrid,.ai-sema{grid-template-columns:minmax(0,1fr)}
+  .kpis,.slip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .frow{grid-template-columns:minmax(0,1fr)}
+  .tpl-det-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app-main,.wrap,.ai-card,.hero>*,.grid-main>*,.grid-2>*,.kpis>*,.slip-grid>*,#indGrid>*,.ai-voices-grid>*,.proto-grid>*,.soc-grid>*,#newsGrid>*,.frow>*,.tpl-det-grid>*,.guide-grid>*,.wiz-body>*,.ai-sema>*,.ai-ident,.ai-name-wrap{min-width:0}
+  .ai-textarea{max-width:100%}
+  .ai-key-row input{min-width:0}
+
+  /* Chips largos que envuelvan en vez de desbordar */
+  .ai-expert-chip{display:flex; max-width:100%; white-space:normal; overflow-wrap:anywhere}
+  #termLastEvt{max-width:100%; flex:1 1 100%}
+  .termbar{padding:10px 12px}
+  .addr{overflow-wrap:anywhere}
+
+  /* Gráficos más bajos en pantalla de teléfono */
+  #mainChart,.lw-stage{height:340px}
+  #tvChartWrap,#tvWidgetBox{height:340px}
+  #predChart{height:300px !important}
+  #indChart{height:220px}
+  #fragGauge{height:210px !important}
+  #miPoolChart{height:190px !important}
+  #gaugeChart{height:170px}
+  #exchChart{height:180px}
+  #supplyChart{height:200px}
+  .lw-live-badge{right:8px; top:8px; font-size:11px; padding:4px 9px}
+
+  /* Tablas: scroll horizontal PROPIO (nunca de la página) y texto que parte */
+  table{font-size:11.5px}
+  th,td{padding:7px 6px; overflow-wrap:break-word}
+  table:not(.radar-table){display:block; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch}
+  .radar-table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch}
+
+  /* Táctil: objetivos grandes y texto a 16px (sin zoom al enfocar) */
+  .btn{min-height:44px; display:inline-flex; align-items:center; justify-content:center}
+  .mode-btn,.tf-btn,.flt-btn,.voice-btn{min-height:40px}
+  .mini-btn{min-height:36px}
+  .icon-btn{min-height:36px; min-width:36px}
+  input:not([type="checkbox"]):not([type="radio"]),select,textarea{font-size:16px !important}
+
+  /* Tarjetas IA y wizard en teléfono */
+  .ai-avatar{width:48px; height:48px}
+  .ai-oracle .ai-avatar{width:60px; height:60px}
+  .ai-textarea{min-height:180px}
+  .ai-oracle .ai-textarea{min-height:260px}
+  .oracle-out-wrap,.oracle-think-overlay{min-height:280px}
+  .oracle-think-overlay{padding:20px 16px}
+  .wiz-modal{width:96vw; height:auto; max-height:92vh; max-height:92dvh}
+  .wiz-body{grid-template-columns:minmax(0,1fr); padding:14px 16px; gap:12px}
+  .wiz-visual{height:150px}
+  .wiz-visual img.wiz-img{width:96px; height:96px}
+
+  /* Avisos y tips sin salirse de la pantalla */
+  .toast-zone{left:12px; right:12px; max-width:none; bottom:calc(12px + env(safe-area-inset-bottom, 0px))}
+  .global-tip{max-width:min(340px,86vw)}
+  footer{font-size:10.5px}
+}
+@media(max-width:480px){
+  .wrap{padding:10px 10px calc(28px + env(safe-area-inset-bottom, 0px))}
+  .card{padding:11px}
+  .brand h1{font-size:14px}
+  .brand small{font-size:8.5px}
+  .side-btn{font-size:12.5px; padding:9px 12px}
+  .topbar{padding:7px 8px}
+  .pill{font-size:10.5px}
+  #mainChart,.lw-stage,#tvChartWrap,#tvWidgetBox{height:300px}
+  #predChart{height:260px !important}
+  #indChart{height:190px}
+  .kpi{padding:9px}
+  .kpi .v{font-size:13.5px}
+  .tpl-det-grid{grid-template-columns:minmax(0,1fr)}
+  .ai-avatar{width:44px; height:44px}
+  .ai-oracle .ai-avatar{width:56px; height:56px}
+  .ai-oracle .ai-textarea{min-height:230px}
+  table{font-size:11px}
+  th,td{padding:6px 5px}
+  .wiz-visual{height:120px}
+  .wiz-visual img.wiz-img{width:80px; height:80px}
+  .badge{font-size:9px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .wiz-modal{max-height:94dvh}
+  .wiz-visual{height:120px}
+  #mainChart,.lw-stage,#tvChartWrap,#tvWidgetBox{height:300px}
 }
 :focus-visible{outline:2px solid var(--cyan); outline-offset:2px}
 @media (prefers-reduced-motion: reduce){

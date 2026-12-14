@@ -6,6 +6,7 @@
 
 - **Doble clic en `ABRIR-DASHBOARD.bat`** (recomendado): inicia `server.py` en `http://127.0.0.1:8765` (solo escucha en `127.0.0.1`), que sirve el dashboard y actúa como **proxy local anti-CORS** (MEXC, CoinGecko/CMC, Foro, GitLab, RSS sociales), memoria IA, TTS y vigilantes en segundo plano.
 - O abre `index.html` directamente: funciona con TradingView, WebSockets de MEXC 100ms, Rostrum WSS y CoinGecko/GitLab, pero **sin** proxy, Consejo IA vía servidor, resumen horario ni voz neural.
+- **En el teléfono se adapta solo** (móvil/tablet, vertical y horizontal): menú de pestañas deslizable en una fila, barra de estados compacta, tablas con scroll propio, formularios a una columna y botones táctiles grandes. Verificado en un Pixel 9 Pro XL (ADB). En escritorio no cambia nada.
 
 ## Acceso gratis para ti y otra persona (sin tarjeta)
 

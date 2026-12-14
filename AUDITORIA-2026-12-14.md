@@ -85,3 +85,11 @@ Objetivo: que nadie pueda robar información (claves IA, tokens Telegram/Discord
 14. **Cero handlers inline** (el `onerror` de noticias y el `onsubmit` del formulario de plantillas pasaron a listeners): la CSP de scripts es `'self'` + CDNs conocidos, sin `'unsafe-inline'` ni `'unsafe-eval'`.
 
 **Riesgo residual (honesto):** un proceso malicioso ya corriendo *como tu usuario de Windows* podría leer `data_nexatag/*.json` directamente — ningún software local puede evitar eso sin cifrado con clave externa (que rompería el uso normal). Defensas razonables: disco cifrado (BitLocker), no compartir la carpeta, y rotar el token de GitHub que se mostró en una sesión anterior (GitHub → Settings → Developer settings → Personal access tokens).
+
+## 📱 Optimización móvil — 14-dic-2026 (probada en Pixel 9 Pro XL por ADB)
+
+- **Menú compacto:** el sidebar pasa a fila deslizable de 1 línea (≤680 px) con la pestaña activa centrada automáticamente (`scrollIntoView` guardado por `innerWidth`); la barra de estados también queda en 1 fila deslizable y fija arriba al hacer scroll.
+- **Adiós desbordamiento horizontal:** rejillas con `minmax(0,1fr)` + `min-width:0` en hijos y `overflow-x:clip` en la página. Antes, las tarjetas del Consejo IA se cortaban por la derecha en el teléfono.
+- **Tablas con scroll propio** (nunca de la página), formularios a 1 columna, gráficos más bajos en móvil, botones de 40–44 px, inputs a 16 px (sin zoom al enfocar) y `env(safe-area-inset-*)` para móviles con notch/agujero de cámara.
+- **Sin tocar escritorio:** todo vive en media queries (`≤680px`, `≤480px`, paisaje bajo) + metas `viewport-fit=cover`/`theme-color`. Regresión en Edge (escritorio) sin cambios.
+- **Verificación real por ADB** en un Pixel 9 Pro XL en la red local: captura XML/capturas en Mercado, gráfico Hitos, Explosivos (tabla de contratos), Indicadores & Consejo IA (tarjetas, semáforos y predicciones) y Eventos (cuenta atrás y tablas); también en horizontal. Sin cortes ni scroll horizontal.

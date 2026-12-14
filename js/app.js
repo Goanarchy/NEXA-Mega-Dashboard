@@ -112,6 +112,11 @@
   /* ============ Navegación Sidebar por pestañas ============ */
   function switchView(view) {
     document.querySelectorAll(".side-btn[data-view]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-view") === view); });
+    /* Móvil: la fila de pestañas es deslizable; llevar la activa a la vista. */
+    if (window.innerWidth <= 680) {
+      var actBtn = document.querySelector(".side-btn.active");
+      if (actBtn) { try { actBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) { } }
+    }
     document.querySelectorAll(".view-pane").forEach(function (p) { p.classList.toggle("active", p.id === "view-" + view); });
     requestAnimationFrame(function () {
       Object.keys(state.echartsCache).forEach(function (k) { try { state.echartsCache[k].resize(); } catch (e) { } });
