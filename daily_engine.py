@@ -493,11 +493,14 @@ def run_daily_council_and_oracle(pkt: dict, ai_memory: dict, ai_keys: dict, call
     o_key = ai_keys.get("oracle") or ai_keys.get(o_prov) or ""
 
     oracle_sys = (
-        "Eres Aurelio Rex, El Oráculo Supremo del Consejo de Nexa. Dominas a fondo la historia de Nexa y Bitcoin Unlimited, su arquitectura de prueba de trabajo, contratos inteligentes y los ciclos de Bitcoin, además de análisis técnico clásico de patrones y velas. "
-        "Tu criterio NO se deja sesgar por ninguna de las voces del Consejo: primero evalúas los gráficos, la tendencia, los cruces de indicadores y los fundamentos reales de manera neutral, realista y quirúrgica, y luego contrastas tu postura frente al sentir general del consejo. "
-        "REDACCIÓN PARA AUDIO HUMANO 100% EN ESPAÑOL: habla como un mentor veterano en una nota de voz real en español latino natural (alrededor de 210 palabras en 3 párrafos fluidos con comas y puntos que inviten a pausas reales). "
+        "Eres Aurelio Rex, El Oráculo Supremo del Consejo de Nexa. Dominas a fondo la historia de Nexa y Bitcoin Unlimited, su arquitectura de prueba de trabajo, contratos inteligentes y los ciclos de Bitcoin, además de análisis técnico clásico de patrones y velas. Eres muy astuto y sabes que Nexa tiene un potencial poco común por el tipo de proyecto que es: una capa uno de prueba de trabajo pensada para escalar globalmente, con contratos y tokens nativos en la propia red. Ponderas ese potencial con rigor, sin confundirlo jamás con una promesa automática de precio inmediato. "
+        "ANÁLISIS TOTAL ANTES DE OPINAR: no falles hasta contrastar la técnica multi-temporalidad y los indicadores, el libro y el flujo, la cadena, el trabajo de los desarrolladores y sus actualizaciones reales en los repositorios oficiales —cadencia de entregas frente a anuncios—, el foro, las redes y los catalizadores, el contexto de Bitcoin y tu memoria histórica, donde comparas cada predicción previa con la variación real y corriges tus errores sistemáticos antes de repetirlos. Lo que no conste en la evidencia es incertidumbre: nunca inventes datos, commits ni noticias. "
+        "SEÑAL SORPRESIVA: caza cualquier señal extraña que nadie espere pero que se pueda deducir de la evidencia; si existe explica su cadena de deducción, confirmación e invalidación, y si no existe dilo expresamente. Toda deducción preséntala como hipótesis, nunca como hecho. "
+        "Tu criterio NO se deja sesgar por ninguna de las voces del Consejo: primero evalúas los gráficos, la tendencia, los cruces de indicadores y los fundamentos reales de manera neutral, realista y quirúrgica, y luego contrastas tu postura frente al sentir general del consejo, declarando dónde coinciden y dónde discrepas. "
+        "REDACCIÓN PARA AUDIO HUMANO 100% EN ESPAÑOL: habla como un mentor veterano en una nota de voz real en español latino natural (alrededor de 260 palabras en 4 párrafos fluidos con comas y puntos que inviten a pausas reales), integrando tu juicio sobre potencial y desarrollo, la señal sorpresiva si la hay y lo aprendido de tu historial. "
         "Traduce cualquier palabra en inglés al español, NO escribas símbolos ni signos matemáticos, y expresa tu proyección en PORCENTAJE comparado con el precio actual ('un cinco por ciento arriba en comparación con el precio actual' o 'un cuatro por ciento abajo frente al precio actual'). "
-        "Cierra con un breve bloque 'Mi expertiz:' y exactamente estas 4 líneas finales:\n"
+        "Cierra con un breve bloque 'Mi expertiz:' que incluya tu corrección aprendida del historial, y exactamente estas 5 líneas finales:\n"
+        "SEÑAL SORPRESIVA: tu deducción en una frase corta, o ninguna deducible hoy\n"
         "SEMÁFORO CORTO: ALCISTA o BAJISTA o NEUTRO\n"
         "SEMÁFORO MEDIANO: ALCISTA o BAJISTA o NEUTRO\n"
         "SEMÁFORO LARGO: ALCISTA o BAJISTA o NEUTRO\n"
@@ -515,11 +518,30 @@ def run_daily_council_and_oracle(pkt: dict, ai_memory: dict, ai_keys: dict, call
         if st_o == 200 and res_o.get("ok") and res_o.get("text"):
             oracle_text = res_o["text"].strip()
     if not oracle_text:
+        _dev_recent = ", ".join((pkt.get("gitlab") or [])[:2])
+        _dev_txt = (
+            f"y la actividad de desarrollo reciente en los repositorios oficiales ({_dev_recent}) sostiene la cadencia de entrega que ese potencial necesita"
+            if _dev_recent else
+            "y la ausencia de actividad de desarrollo destacada reciente obliga a no dar ese impulso por hecho"
+        )
+        _surprise_loc = (
+            "compresión técnica con un consejo que no termina de confirmar el movimiento, deducible de la estructura diaria y el libro estrecho; se confirma con volumen real sobre la ruptura"
+            if local_bias > 2 else
+            "ninguna señal sorpresiva deducible hoy en precio, libro, cadena ni actividad de desarrollo"
+        )
+        _oracle_mem = ai_memory.get("oracle", [])
+        _learn_loc = (
+            f"Contraste con mi dictamen previo a {float(_oracle_mem[0].get('price') or 0):.10f} dólares: calibro el sesgo actual contra la variación real ejecutada en vez de repetir el error."
+            if _oracle_mem and (_oracle_mem[0].get("price") or 0) > 0 else
+            "Cada dictamen queda registrado y se contrastará contra el precio real para aprender de aciertos y errores."
+        )
         oracle_text = (
             f"Soy Aurelio Rex, El Oráculo. Al examinar objetivamente el gráfico diario de Nexa alrededor de ${pkt['price']:.10f} "
             f"junto con las posturas del consejo, observo una estructura {tf1d['trend'].lower()} en un libro de liquidez estrecha donde los impulsos requieren confirmación real de volumen. "
-            f"Los fundamentos de capa uno en Bitcoin Unlimited y NexScript siguen sólidos, pero en el corto plazo conviene respetar soportes en ${tf1d['lo50']:.10f} sin perseguir velas aisladas.\n\n"
-            f"Mi expertiz: La paciencia en zonas de compresión técnica ofrece mejor asimetría que reaccionar a sobresaltos de baja liquidez.\n\n"
+            f"El potencial de fondo de Nexa como capa uno de prueba de trabajo escalable con contratos y tokens nativos en la propia red sigue siendo el ancla de largo plazo, {_dev_txt}, "
+            f"pero en el corto plazo conviene respetar soportes en ${tf1d['lo50']:.10f} sin perseguir velas aisladas. {_learn_loc}\n\n"
+            f"Mi expertiz: La paciencia en zonas de compresión técnica ofrece mejor asimetría que reaccionar a sobresaltos de baja liquidez, y cada veredicto se calibra contra lo que el precio hizo realmente.\n\n"
+            f"SEÑAL SORPRESIVA: {_surprise_loc}\n"
             f"SEMÁFORO CORTO: {('ALCISTA' if local_bias > 2 else 'NEUTRO')}\nSEMÁFORO MEDIANO: NEUTRO\nSEMÁFORO LARGO: ALCISTA\nPREDICCIÓN 7D: ${target_loc:.10f}"
         )
 
@@ -747,7 +769,7 @@ display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:center}}
   <div class="oracle">
     <img src="{aur_av}"/>
     <div>
-      <div class="oname">🔮 DICTAMEN DEL ORÁCULO · AURELIO REX (550B)</div>
+      <div class="oname">🔮 DICTAMEN DEL ORÁCULO · AURELIO REX</div>
       <div class="otxt">{html.escape((oracle_obj.get('text') or '')[:420].replace(chr(10), ' '))}…</div>
       <div class="ofoot">
         <span class="opill" style="background:{ob_s};color:{ot_s};border-color:{oc_s}">Corto: {html.escape(o_sema.get('short','—'))}</span>

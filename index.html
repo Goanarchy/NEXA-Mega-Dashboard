@@ -26,19 +26,24 @@
       <button class="side-toggle" id="sideToggle" type="button" title="Contraer/expandir panel" aria-label="Contraer o expandir panel lateral">⇄</button>
     </div>
 
-    <nav class="side-nav" id="sideNav">
-      <button type="button" class="side-btn active" data-view="mercado"><span class="ic">📊</span><span class="side-hide">Mercado &amp; Gráfico</span></button>
-      <button type="button" class="side-btn" data-view="explosivos"><span class="ic">🔥</span><span class="side-hide">INDICADORES EXPLOSIVOS</span><span class="tag-mini side-hide" id="sideExplTag">—</span></button>
-      <button type="button" class="side-btn" data-view="indicadores"><span class="ic">📈</span><span class="side-hide">Indicadores &amp; Voces IA</span></button>
-      <button type="button" class="side-btn" data-view="liquidez"><span class="ic">📖</span><span class="side-hide">Libro, Ballenas &amp; DEX/CEX</span></button>
-      <button type="button" class="side-btn" data-view="fragilidad"><span class="ic">🧪</span><span class="side-hide">Fragilidad &amp; Liquidez</span><span class="tag-mini side-hide" id="sideFragTag">—</span></button>
-      <button type="button" class="side-btn" data-view="cadena"><span class="ic">⛓️</span><span class="side-hide">Cadena, Vaults &amp; Explorer</span></button>
-      <button type="button" class="side-btn" data-view="mineria"><span class="ic">⛏️</span><span class="side-hide">Minería &amp; Emisión</span></button>
-      <button type="button" class="side-btn" data-view="eventos"><span class="ic">📅</span><span class="side-hide">Eventos &amp; C. Atrás</span></button>
-      <button type="button" class="side-btn" data-view="social"><span class="ic">🌐</span><span class="side-hide">REDES SOCIALES</span></button>
-      <button type="button" class="side-btn" data-view="desarrollo"><span class="ic">🛠️</span><span class="side-hide">Desarrollo en Vivo</span><span class="tag-mini side-hide" id="sideDevTag">—</span></button>
-      <button type="button" class="side-btn" data-view="alertas"><span class="ic">💬</span><span class="side-hide">Grupo &amp; Alertas</span></button>
-      <button type="button" class="side-btn" id="openWizardBtn" style="margin-top:6px; border-color:var(--line); color:var(--gold2)"><span class="ic">🧭</span><span class="side-hide">Guía Wizard</span></button>
+    <nav class="side-nav" id="sideNav" aria-label="Categorías del dashboard">
+      <div class="side-group side-hide" aria-hidden="true">Mercado y señales</div>
+      <button type="button" class="side-btn active" data-view="mercado" title="Mercado y gráfico en vivo"><span class="ic">📊</span><span class="side-hide">Mercado y gráfico</span></button>
+      <button type="button" class="side-btn" data-view="explosivos" title="Indicadores explosivos y contratos en vivo"><span class="ic">🔥</span><span class="side-hide">Explosivos en vivo</span><span class="tag-mini side-hide" id="sideExplTag">—</span></button>
+      <button type="button" class="side-btn" data-view="indicadores" title="Indicadores, Consejo IA y el Oráculo"><span class="ic">📈</span><span class="side-hide">Indicadores y Consejo IA</span></button>
+      <div class="side-group side-hide" aria-hidden="true">Liquidez y riesgo</div>
+      <button type="button" class="side-btn" data-view="liquidez" title="Libro de órdenes, ballenas y flujos DEX/CEX"><span class="ic">📖</span><span class="side-hide">Libro y ballenas</span></button>
+      <button type="button" class="side-btn" data-view="fragilidad" title="Fragilidad y liquidez del mercado"><span class="ic">🧪</span><span class="side-hide">Fragilidad</span><span class="tag-mini side-hide" id="sideFragTag">—</span></button>
+      <div class="side-group side-hide" aria-hidden="true">Red NEXA</div>
+      <button type="button" class="side-btn" data-view="cadena" title="Cadena, vaults y explorador"><span class="ic">⛓️</span><span class="side-hide">Cadena y vaults</span></button>
+      <button type="button" class="side-btn" data-view="mineria" title="Minería y emisión NexaPoW"><span class="ic">⛏️</span><span class="side-hide">Minería y emisión</span></button>
+      <button type="button" class="side-btn" data-view="eventos" title="Eventos del proyecto y cuentas atrás"><span class="ic">📅</span><span class="side-hide">Eventos y cuentas atrás</span></button>
+      <div class="side-group side-hide" aria-hidden="true">Proyecto y comunidad</div>
+      <button type="button" class="side-btn" data-view="social" title="Redes sociales y comunidad $NEXA"><span class="ic">🌐</span><span class="side-hide">Redes sociales</span></button>
+      <button type="button" class="side-btn" data-view="desarrollo" title="Desarrollo en vivo en GitLab"><span class="ic">🛠️</span><span class="side-hide">Desarrollo en vivo</span><span class="tag-mini side-hide" id="sideDevTag">—</span></button>
+      <div class="side-group side-hide" aria-hidden="true">Avisos y ayuda</div>
+      <button type="button" class="side-btn" data-view="alertas" title="Grupo, alertas y rutina diaria"><span class="ic">💬</span><span class="side-hide">Grupo y alertas</span></button>
+      <button type="button" class="side-btn" id="openWizardBtn" title="Guía paso a paso" style="border-color:var(--line); color:var(--gold2)"><span class="ic">🧭</span><span class="side-hide">Guía paso a paso</span></button>
     </nav>
 
     <div class="side-pulse side-hide">
@@ -53,6 +58,7 @@
   <div class="app-main">
     <header class="topbar">
       <div class="pills">
+        <span class="pill cat-now" id="currentCatPill" title="Categoría actual">📊 Mercado y gráfico</span>
         <span class="pill"><span class="dot live" id="liveDot"></span><span id="liveText">EN VIVO</span></span>
         <span class="pill"><span class="dot" id="dotMexc"></span><span id="stMexc">MEXC …</span></span>
         <span class="pill"><span class="dot" id="dotRostrum"></span><span id="stRostrum">Rostrum …</span></span>
@@ -88,7 +94,7 @@
         <details class="card guide">
           <summary>🧭 Cómo usar este dashboard (guía rápida en 3 pasos)</summary>
           <div class="guide-grid">
-            <div class="feat"><h3>1 · Panel lateral por pestañas</h3><p>Cada utilidad vive en su propia pestaña a la izquierda: <b>Mercado &amp; Gráfico</b>, <b>INDICADORES EXPLOSIVOS</b>, <b>Indicadores &amp; Voces IA</b>, <b>Libro &amp; Ballenas</b>, <b>Cadena</b>, <b>REDES SOCIALES</b> y <b>Grupo &amp; Alertas</b>.</p></div>
+            <div class="feat"><h3>1 · Categorías (una utilidad por pantalla)</h3><p>Cada utilidad vive en su propia categoría —<b>Mercado</b>, <b>Explosivos en vivo</b>, <b>Indicadores y Consejo IA</b>, <b>Libro y ballenas</b>, <b>Cadena</b>, <b>Redes sociales</b> y <b>Grupo y alertas</b>—. En PC están en el panel de la izquierda, agrupadas por tema; en el teléfono están en la <b>barra inferior fija</b>: pulsa <b>☰ Categorías</b> para verlas todas ordenadas.</p></div>
             <div class="feat"><h3>2 · Gráfico principal con Hitos &amp; Futuros</h3><p><b>NexaTag Hitos &amp; Velas</b> muestra histórico extendido en vivo con <b>líneas verticales</b> de lanzamientos, noticias, halving, desbloqueos y proyección 7D del Oráculo.</p></div>
             <div class="feat"><h3>3 · Voces IA + Configuración Única de Grupo</h3><p>En <b>Indicadores &amp; Voces IA</b> comparas el Consejo y a Aurelio Rex. En <b>Grupo &amp; Alertas</b> conectas en un único panel tu chat grupal.</p></div>
           </div>
@@ -326,7 +332,7 @@
       <!-- PESTAÑA 3: INDICADORES POTENTES & LAS VOCES DE LA IA -->
       <!-- ============================================================ -->
       <div class="view-pane" id="view-indicadores">
-        <div class="sec-head"><h2>📈 Indicadores <b>Potentes</b> &amp; 🏛️ <b>CONSEJO IA + EL ORÁCULO</b></h2><div class="bar"></div><span class="badge cy" id="indBadge">TF 1H</span></div>
+        <div class="sec-head"><h2>🧠 <b>ANÁLISIS DE EXPERTOS</b> · Consejo IA, el Oráculo y su historial</h2><div class="bar"></div><span class="badge cy" id="indBadge">TF 1H</span></div>
 
         <!-- CONSEJO DE LA IA + EL ORÁCULO -->
         <div class="card gold">
@@ -341,7 +347,7 @@
           </div>
           <details class="howto">
             <summary>ℹ️ Metodología del Consejo y Reglas del Oráculo</summary>
-            <p>Los <b>6 miembros del Consejo</b> evalúan por igual velas <code>5m–1W</code>, los 12 indicadores, movimientos on-chain (Rostrum/contratos), redes sociales (YouTube, Foro, Reddit, Telegram, noticias) y su <b>memoria histórica</b> para redactar una opinión analítica profunda (con sección final <b>«Mi expertiz»</b>), su <b>Semáforo Corto/Mediano/Largo Plazo</b> y su cuadro de predicción a 7 días. <b>Aurelio Rex (El Oráculo)</b> solo se habilita cuando los <b>6 miembros</b> han emitido criterio, audita al consejo sin sesgo desde su conocimiento enciclopédico de Nexa y BTC, y ofrece voz neural natural.</p>
+            <p>Los <b>6 miembros del Consejo</b> evalúan por igual velas <code>5m–1W</code>, los 12 indicadores, movimientos on-chain (Rostrum/contratos), redes sociales (YouTube, Foro, Reddit, Telegram, noticias) y su <b>memoria histórica</b> para redactar una opinión analítica profunda (con sección final <b>«Mi expertiz»</b>), su <b>Semáforo Corto/Mediano/Largo Plazo</b> y su cuadro de predicción a 7 días. <b>Aurelio Rex (El Oráculo)</b> solo se habilita cuando los <b>6 miembros</b> han emitido criterio, audita al consejo sin sesgo desde su conocimiento enciclopédico de Nexa y BTC, pondera el potencial real del proyecto y la cadencia de trabajo y actualizaciones de los desarrolladores, avisa de cualquier señal extraña deducible aunque nadie la espere, y aprende de su propio historial —contrasta sus predicciones previas con el precio real y corrige sus sesgos antes de cada veredicto— antes de ofrecer su voz neural natural.</p>
           </details>
           <div class="ai-foot-row" style="margin-bottom:6px">
             <span class="small" id="aiMemorySummary">Cargando memoria histórica…</span>
@@ -562,14 +568,14 @@
               </div>
             </div>
 
-            <!-- ORÁCULO: Aurelio Rex (Nemotron-3 Ultra 550B Thinking) -->
+            <!-- ORÁCULO: Aurelio Rex (motor interno reservado, sin identificar en la interfaz) -->
             <div class="ai-card ai-oracle" id="aiCardOracle">
               <div class="ai-head">
                 <div class="ai-ident">
                   <img class="ai-avatar" src="assets/avatars/aurelio.jpg" alt="Aurelio Rex · El Oráculo">
                   <div class="ai-name-wrap">
                     <h3>🔮 Aurelio Rex · El Oráculo <span class="badge" style="color:var(--purple); border-color:rgba(192,132,252,.5)" id="aiBadgeOracle">BLOQUEADO (0/6)</span></h3>
-                    <div class="ai-role">Gran Estratega &amp; Especialista Enciclopédico en Nexa / BTC · NVIDIA Nemotron-3 Ultra 550B</div>
+                    <div class="ai-role">Gran Estratega &amp; Especialista Enciclopédico en Nexa / BTC</div>
                   </div>
                 </div>
                 <div class="voice-bar">
@@ -578,18 +584,19 @@
                   <span class="badge" id="oracleGateBadge">🔒 Consejo 0/6</span>
                 </div>
               </div>
-              <div class="ai-expert-chip">⚖️ <b>Regla estricta:</b> Se habilita solo tras reunir las <b>6 tesis del Consejo</b>. Su criterio no se sesga por ninguna IA: evalúa velas, patrones clásicos/Wyckoff, NexaPoW/Bitcoin Unlimited/P2ST/NexScript, BTC y todas las fuentes con rigor absoluto.</div>
+              <div class="ai-expert-chip">⚖️ <b>Regla estricta:</b> Se habilita solo tras reunir las <b>6 tesis del Consejo</b>. Lo analiza todo antes de opinar —Matriz MTF, velas y patrones clásicos/Wyckoff, libro y ballenas, cadena y contratos, el potencial real de Nexa (NexaPoW, Bitcoin Unlimited, P2ST/NexScript), el trabajo y las actualizaciones de los desarrolladores, foro/redes/catalizadores y BTC— audita al Consejo sin sesgo, avisa de cualquier <b>señal extraña deducible</b> aunque nadie la espere, y <b>aprende de su historial</b>: contrasta sus veredictos previos con el precio real y corrige sus sesgos antes de fallar de nuevo.</div>
               <div class="ai-key-row" style="flex-wrap:wrap">
-                <select id="oracleModel" title="Motor de máximo razonamiento para Aurelio Rex">
-                  <option value="nvidia|nvidia/nemotron-3-ultra-550b-a55b">NVIDIA Nemotron-3 Ultra 550B (Thinking ON · Máximo Razonamiento ⭐)</option>
-                  <option value="gemini|gemini-3.5-flash">Google Gemini 3.5 Flash</option>
-                  <option value="groq|openai/gpt-oss-120b">Groq · GPT-OSS 120B</option>
-                  <option value="groq|qwen/qwen3.8-27b">Groq · Qwen 3.8 27B</option>
-                  <option value="openrouter|nvidia/nemotron-3-ultra-550b-a55b:free">OpenRouter · Nemotron Ultra 550B Free</option>
-                  <option value="sambanova|gpt-oss-120b">SambaNova · GPT-OSS 120B (requiere cuenta activa)</option>
-                  <option value="mistral|mistral-medium-2604">Mistral Directa (requiere presupuesto en console.mistral.ai)</option>
+                <select id="oracleModel" title="Motor interno reservado" aria-hidden="true" style="display:none">
+                  <option value="nvidia|nvidia/nemotron-3-ultra-550b-a55b"></option>
+                  <option value="gemini|gemini-3.5-flash"></option>
+                  <option value="groq|openai/gpt-oss-120b"></option>
+                  <option value="groq|qwen/qwen3.8-27b"></option>
+                  <option value="openrouter|nvidia/nemotron-3-ultra-550b-a55b:free"></option>
+                  <option value="sambanova|gpt-oss-120b"></option>
+                  <option value="mistral|mistral-medium-2604"></option>
                 </select>
-                <input type="password" autocomplete="off" id="aiKeyOracle" placeholder="Clave opcional dedicada (toma automáticamente la clave del motor seleccionado)">
+                <span class="small" title="La identidad del motor del Oráculo es interna y no se muestra">🔮 Motor interno de máximo razonamiento · identidad reservada</span>
+                <input type="password" autocomplete="off" id="aiKeyOracle" placeholder="Clave opcional dedicada del Oráculo (vacía = clave configurada)">
                 <button type="button" class="btn" id="btnRunOracle" disabled>🔒 Invocar al Oráculo (0/6)</button>
                 <button type="button" class="mini-btn" id="btnRunOracleLocal" disabled title="Síntesis determinista local cuando los 6 del Consejo estén listos">⚡ Síntesis Local</button>
               </div>
@@ -639,7 +646,22 @@
           </div>
         </div>
 
-        <!-- TRACK RECORD: PREDICCIONES DEL CONSEJO VS PRECIO REAL -->
+        <!-- MATRIZ MTF -->
+        <div class="card mt14">
+          <h2>Matriz Multi-Temporalidad <b>(confluencia 5m → 1W en vivo)</b> <span class="badge cy" id="mtfBadge">ACTUALIZANDO</span></h2>
+          <details class="howto">
+            <summary>ℹ️ Cómo leer la Matriz MTF</summary>
+            <p>Resume en vivo las 6 temporalidades principales de MEXC. Cuando `15m + 1H + 4H` coinciden en `ALCISTA` o en `SQUEEZE ON`, la señal tiene mucha mayor probabilidad.</p>
+          </details>
+          <div style="overflow-x:auto">
+            <table class="mtf-table">
+              <thead><tr><th>TF</th><th class="num">Precio</th><th><span class="has-tip" data-tip="SuperTrend (ATR × 3)|Señala la tendencia dominante: ALCISTA si el precio cierra sobre el piso dinámico; BAJISTA si perfora debajo.">SuperTrend</span></th><th><span class="has-tip" data-tip="TTM Squeeze|Mide compresión de volatilidad cuando Bollinger entra en Keltner. SQUEEZE ON suele preceder un movimiento explosivo.">TTM Squeeze</span></th><th class="num"><span class="has-tip" data-tip="RSI 14|Fuerza relativa: >70 sobrecompra posible, <30 sobreventa, >50 dominio alcista.">RSI 14</span></th><th class="num"><span class="has-tip" data-tip="ADX 14|Fuerza real de tendencia (no dirección): <20 mercado lateral, >25 tendencia fuerte en marcha.">ADX 14</span></th><th class="num"><span class="has-tip" data-tip="RVOL (Volumen Relativo)|Compara el volumen de la vela actual contra el promedio reciente. ≥2× confirma interés real institucional o ballena.">RVOL</span></th><th>Veredicto</th></tr></thead>
+              <tbody id="mtfBody"><tr><td colspan="8" class="small">Consultando 6 temporalidades en vivo…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+<!-- TRACK RECORD: PREDICCIONES DEL CONSEJO VS PRECIO REAL (dentro de Análisis de Expertos) -->
         <div class="card gold mt14" id="predCard">
           <h2>🎯 Predicciones del Consejo <b>vs precio real</b> <span class="badge" id="predBadge">CARGANDO…</span></h2>
           <details class="howto">
@@ -656,20 +678,8 @@
           <p class="src-note mt8" id="predNote">Las predicciones se guardan solas cada vez que una voz analiza (memoria del servidor). Una predicción se puntúa cuando cumple sus 7 días.</p>
         </div>
 
-        <!-- MATRIZ MTF -->
-        <div class="card mt14">
-          <h2>Matriz Multi-Temporalidad <b>(confluencia 5m → 1W en vivo)</b> <span class="badge cy" id="mtfBadge">ACTUALIZANDO</span></h2>
-          <details class="howto">
-            <summary>ℹ️ Cómo leer la Matriz MTF</summary>
-            <p>Resume en vivo las 6 temporalidades principales de MEXC. Cuando `15m + 1H + 4H` coinciden en `ALCISTA` o en `SQUEEZE ON`, la señal tiene mucha mayor probabilidad.</p>
-          </details>
-          <div style="overflow-x:auto">
-            <table class="mtf-table">
-              <thead><tr><th>TF</th><th class="num">Precio</th><th><span class="has-tip" data-tip="SuperTrend (ATR × 3)|Señala la tendencia dominante: ALCISTA si el precio cierra sobre el piso dinámico; BAJISTA si perfora debajo.">SuperTrend</span></th><th><span class="has-tip" data-tip="TTM Squeeze|Mide compresión de volatilidad cuando Bollinger entra en Keltner. SQUEEZE ON suele preceder un movimiento explosivo.">TTM Squeeze</span></th><th class="num"><span class="has-tip" data-tip="RSI 14|Fuerza relativa: >70 sobrecompra posible, <30 sobreventa, >50 dominio alcista.">RSI 14</span></th><th class="num"><span class="has-tip" data-tip="ADX 14|Fuerza real de tendencia (no dirección): <20 mercado lateral, >25 tendencia fuerte en marcha.">ADX 14</span></th><th class="num"><span class="has-tip" data-tip="RVOL (Volumen Relativo)|Compara el volumen de la vela actual contra el promedio reciente. ≥2× confirma interés real institucional o ballena.">RVOL</span></th><th>Veredicto</th></tr></thead>
-              <tbody id="mtfBody"><tr><td colspan="8" class="small">Consultando 6 temporalidades en vivo…</td></tr></tbody>
-            </table>
-          </div>
-        </div>
+        <!-- SECCION INDICADORES: suite tecnica en vivo -->
+        <div class="sec-head" id="indSectionHead" style="margin-top:22px"><h2>📈 <b>INDICADORES</b> · Suite técnica en vivo</h2><div class="bar"></div><span class="badge cy">EN VIVO</span></div>
 
         <!-- 12 INDICADORES POTENTES -->
         <div class="card mt14">
@@ -832,9 +842,7 @@
             <table><thead><tr><th>#</th><th>Dirección</th><th class="num">Balance</th><th class="num">%</th><th class="num">Últ. bloque</th></tr></thead><tbody id="richBody"></tbody></table>
           </div>
           <div class="card">
-            <h2>Tokens nativos <b>en Nexa</b></h2>
-            <table><thead><tr><th>Token</th><th class="num">Transfers</th><th class="num">Holders</th><th class="num">Supply / Docs</th></tr></thead><tbody id="tokensBody"></tbody></table>
-            <h2 class="mt14">Watchlist de direcciones <b>propia</b></h2>
+            <h2>Watchlist de direcciones <b>propia</b></h2>
             <form id="watchForm" class="frow">
               <div><label for="watchLabel">Etiqueta</label><input id="watchLabel" type="text" placeholder="Ej. Mi vault"></div>
               <div><label for="watchAddr">Dirección Nexa</label><input id="watchAddr" type="text" required placeholder="nexa:q…"></div>
@@ -1147,6 +1155,47 @@
         Esto no es asesoría financiera ni garantía de precio.
       </footer>
     </main>
+  </div>
+</div>
+
+<!-- ===== NAVEGACIÓN MÓVIL: BARRA INFERIOR FIJA + HOJA DE CATEGORÍAS ===== -->
+<nav class="bottom-nav" id="bottomNav" aria-label="Categorías">
+  <button type="button" class="bbtn cat-first" id="openCatSheetBtn" aria-haspopup="dialog" title="Todas las categorías agrupadas"><span class="bico">☰</span><span class="blab">Categorías</span></button>
+  <button type="button" class="bbtn active" data-view="mercado"><span class="bico">📊</span><span class="blab">Mercado</span></button>
+  <button type="button" class="bbtn" data-view="explosivos"><span class="bico">🔥</span><span class="blab">Explosivos</span></button>
+  <button type="button" class="bbtn" data-view="indicadores"><span class="bico">📈</span><span class="blab">Indicadores</span></button>
+  <button type="button" class="bbtn" data-view="cadena"><span class="bico">⛓️</span><span class="blab">Cadena</span></button>
+</nav>
+
+<div class="cat-sheet-backdrop" id="catSheetBackdrop">
+  <div class="cat-sheet" role="dialog" aria-modal="true" aria-labelledby="catSheetTitle">
+    <div class="cat-sheet-head">
+      <h3 id="catSheetTitle">☰ Todas las categorías</h3>
+      <button type="button" class="mini-btn" id="closeCatSheetBtn" aria-label="Cerrar categorías">✕ Cerrar</button>
+    </div>
+    <p class="cat-sheet-hint">Toca una categoría para ir directamente a ella. La activa va marcada en dorado.</p>
+
+    <div class="cat-group-title">Mercado y señales</div>
+    <button type="button" class="cat-row" data-view="mercado"><span class="cat-ico">📊</span><span class="cat-txt"><b>Mercado y gráfico</b><small>Precio en vivo, velas y tu posición</small></span><span class="cat-go">›</span></button>
+    <button type="button" class="cat-row" data-view="explosivos"><span class="cat-ico">🔥</span><span class="cat-txt"><b>Explosivos en vivo</b><small>Contratos, radar segundo a segundo y termómetro</small></span><span class="cat-go">›</span></button>
+    <button type="button" class="cat-row" data-view="indicadores"><span class="cat-ico">📈</span><span class="cat-txt"><b>Indicadores y Consejo IA</b><small>12 indicadores, las 6 voces y el Oráculo</small></span><span class="cat-go">›</span></button>
+
+    <div class="cat-group-title">Liquidez y riesgo</div>
+    <button type="button" class="cat-row" data-view="liquidez"><span class="cat-ico">📖</span><span class="cat-txt"><b>Libro y ballenas</b><small>Profundidad, cinta de ballenas y flujos CEX</small></span><span class="cat-go">›</span></button>
+    <button type="button" class="cat-row" data-view="fragilidad"><span class="cat-ico">🧪</span><span class="cat-txt"><b>Fragilidad</b><small>¿Se puede mover el precio con poco dinero?</small></span><span class="cat-go">›</span></button>
+
+    <div class="cat-group-title">Red NEXA</div>
+    <button type="button" class="cat-row" data-view="cadena"><span class="cat-ico">⛓️</span><span class="cat-txt"><b>Cadena y vaults</b><small>Bloques, explorador, desbloqueos y rich list</small></span><span class="cat-go">›</span></button>
+    <button type="button" class="cat-row" data-view="mineria"><span class="cat-ico">⛏️</span><span class="cat-txt"><b>Minería y emisión</b><small>Recompensa, presión minera y halvings</small></span><span class="cat-go">›</span></button>
+    <button type="button" class="cat-row" data-view="eventos"><span class="cat-ico">📅</span><span class="cat-txt"><b>Eventos y cuentas atrás</b><small>Próximos hitos con cuenta atrás en vivo</small></span><span class="cat-go">›</span></button>
+
+    <div class="cat-group-title">Proyecto y comunidad</div>
+    <button type="button" class="cat-row" data-view="social"><span class="cat-ico">🌐</span><span class="cat-txt"><b>Redes sociales</b><small>YouTube, foro, noticias y comunidad</small></span><span class="cat-go">›</span></button>
+    <button type="button" class="cat-row" data-view="desarrollo"><span class="cat-ico">🛠️</span><span class="cat-txt"><b>Desarrollo en vivo</b><small>Commits y releases en GitLab, cada hora</small></span><span class="cat-go">›</span></button>
+
+    <div class="cat-group-title">Avisos y ayuda</div>
+    <button type="button" class="cat-row" data-view="alertas"><span class="cat-ico">💬</span><span class="cat-txt"><b>Grupo y alertas</b><small>Telegram/Discord/WhatsApp y rutina diaria</small></span><span class="cat-go">›</span></button>
+    <button type="button" class="cat-row" id="catWizardBtn"><span class="cat-ico">🧭</span><span class="cat-txt"><b>Guía paso a paso</b><small>Tour rápido del dashboard</small></span><span class="cat-go">›</span></button>
   </div>
 </div>
 

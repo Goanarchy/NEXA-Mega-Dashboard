@@ -46,7 +46,7 @@ a:hover{text-decoration:underline}
 .side-nav{display:flex; flex-direction:column; gap:5px; margin-top:14px}
 .side-btn{
   cursor:pointer; display:flex; align-items:center; gap:10px; width:100%; text-align:left;
-  padding:10px 12px; border-radius:12px; border:1px solid transparent; background:transparent;
+  padding:10px 12px; min-height:42px; border-radius:12px; border:1px solid transparent; background:transparent;
   color:var(--mut); font-family:"Space Grotesk",sans-serif; font-size:12.5px; font-weight:600; transition:all .15s;
 }
 .side-btn:hover{color:var(--txt); background:rgba(148,180,255,.06); border-color:var(--line2)}
@@ -56,6 +56,11 @@ a:hover{text-decoration:underline}
 }
 .side-btn .ic{font-size:15px; width:20px; text-align:center; flex:none}
 .side-btn .tag-mini{margin-left:auto; font-family:"JetBrains Mono",monospace; font-size:10px; padding:2px 6px; border-radius:999px; background:rgba(0,0,0,.22)}
+.side-group{margin:14px 8px 3px; font-size:9.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--mut2); font-weight:700}
+.side-nav .side-group:first-child{margin-top:2px}
+.pill.cat-now{border-color:var(--line); color:var(--gold2); background:rgba(245,185,66,.10); font-weight:700}
+.bottom-nav{display:none}
+.cat-sheet-backdrop{display:none}
 
 .side-pulse{
   margin-top:auto; padding:12px; border-radius:14px; border:1px solid var(--line);
@@ -575,15 +580,53 @@ footer{margin-top:26px; border-top:1px solid var(--line2); padding-top:14px; col
   .brand img{width:32px; height:32px}
   .brand h1{font-size:15px}
   .side-toggle{display:none}
-  .side-nav{
-    flex-direction:row; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden;
-    margin-top:8px; padding:2px 2px 8px; gap:6px;
-    scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity;
+  /* En móvil manda la barra inferior fija: la fila superior se oculta */
+  .side-nav{display:none}
+  .bottom-nav{
+    display:flex; position:fixed; left:0; right:0; bottom:0; z-index:80; gap:4px;
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background:rgba(5,7,13,.97); backdrop-filter:blur(14px); border-top:1px solid var(--line);
   }
-  .side-nav::-webkit-scrollbar{display:none}
-  .side-btn{width:auto; flex:0 0 auto; white-space:nowrap; min-height:44px; padding:10px 14px; font-size:13px; scroll-snap-align:start}
-  .side-btn .tag-mini{font-size:9px; padding:2px 6px}
-  #openWizardBtn{margin-top:0 !important}
+  .bbtn{
+    flex:1 1 0; min-width:0; min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    border:1px solid transparent; border-radius:12px; background:transparent; color:var(--mut); cursor:pointer; touch-action:manipulation;
+    font-family:"Space Grotesk",sans-serif; padding:4px 2px;
+  }
+  .bbtn .bico{font-size:19px; line-height:1.15}
+  .bbtn .blab{font-size:10px; font-weight:700; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+  .bbtn.active{color:var(--gold2); background:rgba(245,185,66,.16); border-color:var(--line)}
+  .bbtn.cat-first{border-color:var(--line); color:var(--gold2); background:rgba(245,185,66,.08)}
+  .cat-sheet-backdrop{
+    position:fixed; inset:0; z-index:170; background:rgba(2,4,9,.74); backdrop-filter:blur(4px);
+    align-items:flex-end; justify-content:center;
+  }
+  .cat-sheet-backdrop.open{display:flex}
+  .cat-sheet{
+    width:100%; max-height:88dvh; overflow-y:auto; overscroll-behavior:contain;
+    background:linear-gradient(180deg,#0d1427,#060913); border-top:1.5px solid var(--gold); border-radius:20px 20px 0 0;
+    padding:14px 14px calc(16px + env(safe-area-inset-bottom, 0px)); animation:sheetUp .22s ease;
+  }
+  @keyframes sheetUp{from{transform:translateY(24px); opacity:.4} to{transform:none; opacity:1}}
+  .cat-sheet-head{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .cat-sheet-head h3{margin:0; font-size:15px; color:var(--gold2); letter-spacing:.03em}
+  .cat-sheet-head .mini-btn{min-height:40px; padding:6px 12px}
+  .cat-sheet-hint{margin:6px 2px 0; font-size:11.5px; color:var(--mut); line-height:1.45}
+  .cat-group-title{margin:16px 4px 6px; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--mut2); font-weight:700}
+  .cat-group-title:first-of-type{margin-top:12px}
+  .cat-row{
+    width:100%; min-height:56px; display:flex; align-items:center; gap:12px; text-align:left;
+    padding:9px 12px; margin-bottom:6px; border-radius:13px; border:1px solid var(--line2);
+    background:rgba(5,8,15,.6); color:var(--txt); cursor:pointer; touch-action:manipulation;
+    font-family:"Space Grotesk",sans-serif;
+  }
+  .cat-row.active{border-color:var(--gold); background:rgba(245,185,66,.15)}
+  .cat-row .cat-ico{font-size:20px; width:34px; text-align:center; flex:none}
+  .cat-row .cat-txt{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px}
+  .cat-row .cat-txt b{font-size:13.5px}
+  .cat-row .cat-txt small{font-size:11px; color:var(--mut); line-height:1.35}
+  .cat-row .cat-go{font-size:20px; color:var(--gold2); flex:none}
+  .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px))}
+  .toast-zone{bottom:calc(84px + env(safe-area-inset-bottom, 0px))}
 
   /* Topbar: estados en fila deslizable de 1 línea (no ocupa media pantalla) */
   .topbar{padding:8px 10px}
@@ -651,7 +694,7 @@ footer{margin-top:26px; border-top:1px solid var(--line2); padding-top:14px; col
   footer{font-size:10.5px}
 }
 @media(max-width:480px){
-  .wrap{padding:10px 10px calc(28px + env(safe-area-inset-bottom, 0px))}
+  .wrap{padding:10px 10px calc(92px + env(safe-area-inset-bottom, 0px))}
   .card{padding:11px}
   .brand h1{font-size:14px}
   .brand small{font-size:8.5px}

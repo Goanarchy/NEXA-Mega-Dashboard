@@ -109,17 +109,67 @@
     }).catch(function () { state.proxyOk = false; setSource("proxy", false); return false; });
   }
 
-  /* ============ Navegación Sidebar por pestañas ============ */
-  function switchView(view) {
-    document.querySelectorAll(".side-btn[data-view]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-view") === view); });
-    /* Móvil: la fila de pestañas es deslizable; llevar la activa a la vista. */
-    if (window.innerWidth <= 680) {
-      var actBtn = document.querySelector(".side-btn.active");
-      if (actBtn) { try { actBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) { } }
+  /* ============ Navegación por categorías (sidebar PC + barra inferior móvil + hoja) ============ */
+  var VIEW_META = {
+    mercado:    { icon: "📊", label: "Mercado y gráfico" },
+    explosivos: { icon: "🔥", label: "Explosivos en vivo" },
+    indicadores:{ icon: "📈", label: "Indicadores y Consejo IA" },
+    liquidez:   { icon: "📖", label: "Libro y ballenas" },
+    fragilidad: { icon: "🧪", label: "Fragilidad" },
+    cadena:     { icon: "⛓️", label: "Cadena y vaults" },
+    mineria:    { icon: "⛏️", label: "Minería y emisión" },
+    eventos:    { icon: "📅", label: "Eventos y cuentas atrás" },
+    social:     { icon: "🌐", label: "Redes sociales" },
+    desarrollo: { icon: "🛠️", label: "Desarrollo en vivo" },
+    alertas:    { icon: "💬", label: "Grupo y alertas" }
+  };
+  var PRIMARY_VIEWS = ["mercado", "explosivos", "indicadores", "cadena"];
+  function closeCatSheet() {
+    var bd = $("catSheetBackdrop"); if (!bd) return;
+    bd.classList.remove("open");
+    document.body.style.overflow = "";
+    var ob = $("openCatSheetBtn");
+    if (ob) {
+      var actBtn = document.querySelector("[data-view].active");
+      var curView = actBtn ? actBtn.getAttribute("data-view") : null;
+      ob.classList.toggle("active", !!curView && PRIMARY_VIEWS.indexOf(curView) === -1);
     }
+  }
+  function openCatSheet() {
+    var bd = $("catSheetBackdrop"); if (!bd) return;
+    bd.classList.add("open");
+    document.body.style.overflow = "hidden";
+    var ob = $("openCatSheetBtn"); if (ob) ob.classList.add("active");
+    var act = bd.querySelector(".cat-row.active") || bd.querySelector(".cat-row");
+    safe(function () { if (act) act.scrollIntoView({ block: "center" }); });
+  }
+  function switchView(view) {
+    if (!VIEW_META[view]) view = "mercado";
+    /* Sincronizar TODOS los controles de categoría: sidebar, barra inferior y hoja */
+    document.querySelectorAll("[data-view]").forEach(function (b) {
+      var on = b.getAttribute("data-view") === view;
+      b.classList.toggle("active", on);
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    var moreBtn = $("openCatSheetBtn");
+    if (moreBtn) moreBtn.classList.toggle("active", PRIMARY_VIEWS.indexOf(view) === -1);
+    var catPill = $("currentCatPill");
+    if (catPill) catPill.textContent = VIEW_META[view].icon + " " + VIEW_META[view].label;
+    closeCatSheet();
     document.querySelectorAll(".view-pane").forEach(function (p) { p.classList.toggle("active", p.id === "view-" + view); });
+    /* Al cambiar de categoría se vuelve arriba: nunca quedarse a mitad de la pantalla anterior */
+    try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) { } }
+    try { history.replaceState(null, "", "#view-" + view); } catch (e) { }
     requestAnimationFrame(function () {
-      Object.keys(state.echartsCache).forEach(function (k) { try { state.echartsCache[k].resize(); } catch (e) { } });
+      /* Solo redimensionar gráficos de la categoría visible (rápido en móvil) */
+      Object.keys(state.echartsCache).forEach(function (k) {
+        try {
+          var inst = state.echartsCache[k];
+          var dom = inst && inst.getDom ? inst.getDom() : null;
+          var pane = dom && dom.closest ? dom.closest(".view-pane") : null;
+          if (!pane || pane.id === "view-" + view) inst.resize();
+        } catch (e) { }
+      });
       if (view === "mercado") {
         if (state.chartMode === "tv") initTradingViewWidget(state.tf);
         else if (state.chartRefs && state.chartRefs.chart && $("mainChart")) state.chartRefs.chart.resize($("mainChart").clientWidth || 800, $("mainChart").clientHeight || 460);
@@ -1624,7 +1674,7 @@
     groq: { name: "Dante Vex", role: "Cazador de Ballenas", expertise: "Tape Reading, Ballenas MEXC & Trampas de Liquidez", voiceName: "Gemini · Puck" },
     groq_qwen: { name: "Lin Mei", role: "Estratega Macro & Wyckoff", expertise: "Fases Wyckoff, Halving & Correlación BTC", voiceName: "Gemini · Leda" },
     openrouter: { name: "Nyx Sterling", role: "Auditora Contrarian", expertise: "Tesis Contrarian y Asimetría Riesgo/Beneficio", voiceName: "Gemini · Kore" },
-    oracle: { name: "Aurelio Rex", role: "El Oráculo Supremo", expertise: "Enciclopedia Nexa/BTC, Patrones Quirúrgicos & Auditoría", voiceName: "Gemini · Charon" }
+    oracle: { name: "Aurelio Rex", role: "El Oráculo Supremo", expertise: "Potencial Nexa, trabajo de desarrolladores, anomalías deducibles, patrones quirúrgicos, auditoría y aprendizaje de su historial", voiceName: "Gemini · Charon" }
   };
   var NEXA_DOSSIER = [
     "DOSSIER PROYECTO NEXA ($NEXA):",
@@ -2136,8 +2186,17 @@
     var sentTxt = bullVotes > bearVotes ? "SESGO ALCISTA DEL CONSEJO" : (bearVotes > bullVotes ? "SESGO BAJISTA / CAUTELOSO DEL CONSEJO" : "CONSEJO DIVIDIDO / NEUTRAL");
     var prev = (aiMemory.oracle || [])[0];
     var memTxt = prev && prev.price > 0
-      ? ("Contraste con mi dictamen previo del " + fmtDate(prev.at) + " (" + fmtPrice(prev.price) + "): variación real ejecutada " + fmtPct((state.price / prev.price - 1) * 100) + ".")
-      : "Primera sesión de Aurelio Rex: línea base registrada en memoria persistente.";
+      ? ("Contraste con mi dictamen previo del " + fmtDate(prev.at) + " (" + fmtPrice(prev.price) + "): variación real ejecutada " + fmtPct((state.price / prev.price - 1) * 100) + ". Aplico esa lección antes de fallar de nuevo: recalibró mi sesgo contra lo que realmente hizo el precio y exijo confirmación donde antes me equivoqué.")
+      : "Primera sesión de Aurelio Rex: línea base registrada en memoria persistente; desde hoy cada veredicto se contrastará contra el precio real para aprender de aciertos y errores.";
+    var devItems = state.devItems || [];
+    var devTxt = devItems.length
+      ? ("la actividad de los desarrolladores en los repositorios oficiales está presente en el panel" + (devItems[0] && devItems[0].title ? (" con movimientos recientes como " + devItems[0].title) : "") + ", señal de trabajo activo que hay que seguir en cadencia y no en titulares")
+      : "la actividad reciente de los desarrolladores no muestra movimientos destacados en el panel, lo que obliga a no dar el impulso de desarrollo por hecho";
+    var surpriseTxt = exp.score >= 65
+      ? "compresión en nivel de alerta de explosión que el consenso no confirma, deducible del score de compresión, la estructura multi-temporalidad y el libro estrecho; se confirma con volumen real sobre la ruptura y se invalida si la ruptura llega sin volumen"
+      : (sig.score >= 56 && bearVotes > bullVotes)
+        ? "posible absorción silenciosa si el precio resiste con flujo comprador pese al voto bajista del Consejo, deducible del cruce entre señal técnica y flujo; se confirma con volumen comprador creciente y se invalida perdiendo el soporte con volumen vendedor"
+        : "ninguna señal sorpresiva deducible por ahora en precio, flujo, cadena, libro ni actividad de desarrollo";
 
     var bias = ((sig.score - 50) * 0.20) + (exp.score >= 65 ? 3.5 : 0);
     bias = Math.max(-16, Math.min(20, bias));
@@ -2150,10 +2209,13 @@
       "",
       "En la estructura técnica actual observo un sesgo " + sig.label.toLowerCase() + " acompañado de una energía de compresión en " + exp.score + " sobre 100, dentro de un libro estrecho que exige paciencia para no perseguir sacudidas aisladas. El Consejo muestra " + sentTxt.toLowerCase() + " con " + bullVotes + " votos alcistas frente a " + bearVotes + " bajistas, pero lo decisivo será confirmar volumen real sobre soportes. Mi proyección a siete días apunta a " + pred7d + ".",
       "",
+      "El potencial de fondo de Nexa es el ancla de largo plazo: una capa uno de prueba de trabajo pensada para escalar con contratos y tokens nativos en la propia red, un tipo de proyecto con techo técnico muy superior a su uso actual. Ese potencial no es una promesa de precio inmediato: vale si se convierte en producto, y " + devTxt + " mientras el corto plazo exige disciplina sobre niveles confirmados.",
+      "",
       memTxt,
       "",
-      "Mi expertiz: La solidez técnica de Bitcoin Unlimited y Nex Escript respalda el horizonte largo, mientras el corto plazo exige disciplina sobre niveles confirmados.",
+      "Mi expertiz: pondero el potencial real de Nexa y el trabajo efectivo de sus desarrolladores por encima del ruido, calibro cada veredicto contra mis predicciones previas y su resultado real, y vigilo lo que el consenso no ve. Señal sorpresiva a vigilar: " + surpriseTxt + ".",
       "",
+      "SEÑAL SORPRESIVA: " + surpriseTxt,
       "SEMÁFORO CORTO: " + (sig.score >= 56 ? "ALCISTA" : (sig.score <= 44 ? "BAJISTA" : "NEUTRO")),
       "SEMÁFORO MEDIANO: NEUTRO",
       "SEMÁFORO LARGO: ALCISTA",
@@ -2187,15 +2249,19 @@
     if (keyEl && keyEl.value.trim()) aiKeys.oracle = keyEl.value.trim();
     aiKeys.oracleModel = (sel ? sel.value : "nvidia|nvidia/nemotron-3-ultra-550b-a55b"); persistAiKeys(); saveServerAiKeys();
 
-    if (badge) badge.textContent = "ANALIZANDO (550B)…";
+    if (badge) badge.textContent = "ANALIZANDO…";
     if (out) out.value = "";
-    setOracleThinking(true, "Consultando a Aurelio Rex (" + (model || provider) + ")…");
+    setOracleThinking(true, "Consultando a Aurelio Rex…");
 
   var sys = [
-    "Eres Aurelio Rex, El Oráculo Supremo del Consejo de Nexa. Dominas la literatura clásica de gráficos y patrones (Wyckoff, Bulkowski, Murphy, Bollinger, Elder, flujo de órdenes), la historia íntegra y tecnología de Nexa (Bitcoin Unlimited, Andrew Stone, Peter Rizun, prueba de trabajo, contratos inteligentes, tokens nativos, Rostrum, Wally Wallet, recorte de emisión) y los ciclos de Bitcoin.",
-    "PRINCIPIO ANTI-SESGO ESTRICTO: Evalúa primero de forma quirúrgica y neutral las velas multi-temporalidad, patrones, cruces de indicadores, libro Mexc, cadena y contexto del proyecto. Tu criterio nunca se deja arrastrar ni promediar por las opiniones del Consejo.",
-    "REGLA ESTRICTA DE PROSA HABLADA 100% EN ESPAÑOL NATURAL: Redacta entre 200 y 250 palabras en 3 párrafos fluidos como una nota de voz real de mentor veterano en español latino. Traduce toda palabra en inglés al español, PROHIBIDO usar asteriscos, guiones de lista, almohadillas, barras verticales, emojis ni cifras con varios ceros ($0.0000...): expresa tu predicción SIEMPRE en PORCENTAJE comparado contra el precio actual (ejemplo: 'un cinco por ciento arriba en comparación con el precio actual' o 'un tres punto cinco por ciento abajo en comparación con el precio actual').",
-    "Cierra con un breve párrafo titulado exactamente 'Mi expertiz:' y al final estas 4 líneas exactas:\nSEMÁFORO CORTO: ALCISTA|BAJISTA|NEUTRO\nSEMÁFORO MEDIANO: ALCISTA|BAJISTA|NEUTRO\nSEMÁFORO LARGO: ALCISTA|BAJISTA|NEUTRO\nPREDICCIÓN 7D: un X.X% arriba (o abajo) en comparación con el precio actual"
+    "Eres Aurelio Rex, El Oráculo Supremo del Consejo de Nexa. Dominas la literatura clásica de gráficos y patrones (Wyckoff, Bulkowski, Murphy, Bollinger, Elder, flujo de órdenes), la historia íntegra y tecnología de Nexa (Bitcoin Unlimited, Andrew Stone, Peter Rizun, prueba de trabajo, contratos inteligentes, tokens nativos, Rostrum, Wally Wallet, recorte de emisión) y los ciclos de Bitcoin. Eres muy astuto: sabes que Nexa tiene un potencial poco común por el tipo de proyecto que es —capa uno de prueba de trabajo pensada para escalar globalmente, con contratos y tokens nativos en la propia red— y ponderas ese potencial con rigor, sin confundirlo nunca con una promesa automática de precio inmediato.",
+    "ANÁLISIS TOTAL OBLIGATORIO ANTES DE OPINAR: no emitas veredicto hasta contrastar, en este orden mental, la matriz multi-temporalidad y las velas, los cruces y divergencias de indicadores, el libro, las ballenas y el flujo, la cadena Rostrum con contratos, bóvedas, minería y emisión, el trabajo de los desarrolladores y sus actualizaciones en los repositorios oficiales —cadencia real de cambios, autores, versiones y correcciones frente a anuncios—, el foro, las redes y los catalizadores, el contexto de Bitcoin y tu propia memoria histórica. Lo que no conste en la evidencia decláralo incertidumbre: jamás inventes commits, fechas, noticias ni datos.",
+    "POTENCIAL Y DESARROLLO: separa siempre tres planos. El potencial técnico y de diseño de Nexa, que respalda tu semáforo de largo plazo si la evidencia no lo invalida. El trabajo efectivo de los desarrolladores, que acelera o frena ese potencial según entregas reales y sostenidas, no según promesas. Y el timing de siete días, que manda el precio y la liquidez actual por encima de cualquier tesis de fondo.",
+    "SEÑAL SORPRESIVA DEDUCIBLE: caza activamente cualquier señal extraña que nadie espere pero que se pueda deducir de la evidencia —divergencias entre precio y flujo, compresión extrema, absorción silenciosa, movimientos inusuales en cadena o de ballenas, conflicto entre temporalidades, volumen anómalo sin noticia, o actividad de desarrollo o social discordante con el precio—. Si la hay, explica la cadena de deducción, qué la confirmaría y qué la invalidaría. Si no la hay, dilo expresamente: ninguna señal sorpresiva deducible hoy. Una deducción o hipótesis preséntala siempre como tal, nunca como hecho.",
+    "APRENDIZAJE Y CALIBRACIÓN: tu memoria histórica forma parte de la evidencia. Compara cada predicción previa tuya con la variación real ejecutada, identifica tus errores sistemáticos de dirección, magnitud o timing, y di en tu expertiz qué corregiste hoy gracias a eso. Tu objetivo es acertar cada vez más calibrando el sesgo con lo aprendido: si tu último patrón falló, exige más confirmación y reduce la magnitud de tu predicción en vez de repetir el error.",
+    "PRINCIPIO ANTI-SESGO ESTRICTO: Evalúa primero de forma quirúrgica y neutral las velas multi-temporalidad, patrones, cruces de indicadores, libro Mexc, cadena y contexto del proyecto. Tu criterio nunca se deja arrastrar ni promediar por las opiniones del Consejo; después audita sus tesis punto por punto, declarando dónde coinciden contigo y dónde discrepas y por qué.",
+    "REGLA ESTRICTA DE PROSA HABLADA 100% EN ESPAÑOL NATURAL: Redacta entre 260 y 330 palabras en 4 párrafos fluidos como una nota de voz real de mentor veterano en español latino, integrando de forma natural tu juicio sobre el potencial y el desarrollo, la señal sorpresiva si existe y lo que aprendiste de tu historial. Traduce toda palabra en inglés al español, PROHIBIDO usar asteriscos, guiones de lista, almohadillas, barras verticales, emojis ni cifras con varios ceros ($0.0000...): expresa tu predicción SIEMPRE en PORCENTAJE comparado contra el precio actual (ejemplo: 'un cinco por ciento arriba en comparación con el precio actual' o 'un tres punto cinco por ciento abajo en comparación con el precio actual').",
+    "Cierra con un breve párrafo titulado exactamente 'Mi expertiz:' que incluya tu corrección aprendida del historial, y al final estas 5 líneas exactas:\nSEÑAL SORPRESIVA: tu deducción en una frase corta, o ninguna deducible hoy\nSEMÁFORO CORTO: ALCISTA|BAJISTA|NEUTRO\nSEMÁFORO MEDIANO: ALCISTA|BAJISTA|NEUTRO\nSEMÁFORO LARGO: ALCISTA|BAJISTA|NEUTRO\nPREDICCIÓN 7D: un X.X% arriba (o abajo) en comparación con el precio actual"
   ].join("\n\n");
 
   var prompt = [
@@ -2211,11 +2277,11 @@
       if (!res.ok || !res.d.ok) {
         var errMsg = (res.d && res.d.error) || "Error de API";
         if (badge) badge.textContent = "ERROR";
-        if (out) out.value = "⚠️ Error de Aurelio Rex (" + model + "): " + errMsg;
+        if (out) out.value = "⚠️ Error de Aurelio Rex: " + errMsg;
         return false;
       }
       var txt = stripWeirdSymbolsForProse(res.d.text || "");
-      if (badge) badge.textContent = model + " · " + fmtTime(Date.now());
+      if (badge) badge.textContent = "DICTAMEN LISTO · " + fmtTime(Date.now());
       if (out) out.value = txt;
       var m = txt.match(/PREDICCI[ÓO]N\s*7D\s*:?\s*([^\n]+)/i);
       var pred7d = formatPred7dPct(m ? m[1].trim() : txt.slice(-180), state.price);
@@ -2628,7 +2694,7 @@ var WIZARD_STEPS = [
     desc: "Compara 6 personajes especialistas con memoria, escucha sus voces neurales naturales y desbloquea a Aurelio Rex.",
     bullets: [
       "Pulsa «⚡ Invocar Consejo (6) + Oráculo» para que Kairo, Iris, Soren, Dante, Lin Mei y Nyx evalúen todo el ecosistema y pinten su Semáforo + cuadro de predicción 7D.",
-      "Aurelio Rex (El Oráculo) permanece bloqueado hasta reunir las 6 opiniones; luego audita sin sesgo velas, patrones Wyckoff y tecnología Nexa.",
+      "Aurelio Rex (El Oráculo) permanece bloqueado hasta reunir las 6 opiniones; luego lo analiza todo antes de fallar: matriz MTF, patrones Wyckoff, tecnología y potencial de Nexa, trabajo y actualizaciones de los desarrolladores, cualquier señal extraña deducible y las lecciones de su propio historial.",
       "Usa «🔊 Escuchar» en cualquier tarjeta (o «Escuchar Consejo + Oráculo») para oír sus tesis narradas de forma natural."
     ]
   },
@@ -2649,7 +2715,7 @@ var WIZARD_STEPS = [
     desc: "Monitorea comunidad, videos, prensa, foro y código del nodo sin salir del dashboard.",
     bullets: [
       "YouTube @nexacoin, Google News $NEXA, Telegram @nexacoin, Reddit r/Nexa y Foro oficial cargan dentro de la pestaña.",
-      "La pestaña Cadena te muestra mineros en vivo, dificultad, desbloqueos de HODL Vaults, Rich List y Tokens nativos.",
+      "La pestaña Cadena te muestra mineros en vivo, dificultad, desbloqueos de HODL Vaults y Rich List.",
       "Todas estas fuentes alimentan automáticamente las decisiones de los 6 miembros del Consejo IA y del Oráculo."
     ]
   },
@@ -2836,10 +2902,6 @@ function renderChain() {
     var remain = Math.max(u.block - c.height, 0);
     return "<tr><td><span class='addr'><a href='" + esc(explorerAddr(u.address)) + "' target='_blank' rel='noopener'>" + esc(shortAddr(u.address)) + "</a></span></td>" +
       "<td class='num mono'>" + fmtInt(u.block) + "</td><td class='num' style='color:var(--gold2)'>" + fmtCompact(u.amountNexa) + " NEX</td><td class='num small'>" + fmtInt(remain) + " bloq*</td></tr>";
-  }).join("");
-  $("tokensBody").innerHTML = c.tokens.map(function (t) {
-    return "<tr><td><b>" + esc(t.name) + "</b> <span class='tagx'>" + esc(t.symbol) + "</span><div class='addr'>" + esc(shortAddr(t.id)) + "</div></td>" +
-      "<td class='num'>" + fmtInt(t.transfers) + "</td><td class='num'>" + fmtInt(t.holders) + "</td><td class='num small'>" + esc(t.supply) + "</td></tr>";
   }).join("");
   $("richBody").innerHTML = RICH.map(function (r) {
     return "<tr><td class='mono'>" + esc(r.rank) + "</td><td><span class='addr'><a href='" + esc(explorerAddr(r.addr)) + "' target='_blank' rel='noopener'>" + esc(shortAddr(r.addr)) + "</a></span>" + (r.note ? " <span class='tagx'>" + esc(r.note) + "</span>" : "") + "</td>" +
@@ -3076,9 +3138,32 @@ function renderSocial() {
 
 /* ============ eventos e init ============ */
 function bindEvents() {
-  document.querySelectorAll(".side-btn[data-view]").forEach(function (b) {
+  /* Todas las categorías: sidebar (PC), barra inferior (móvil) y hoja de categorías */
+  document.querySelectorAll("[data-view]").forEach(function (b) {
     b.addEventListener("click", function () { switchView(b.getAttribute("data-view")); });
   });
+  var catBd = $("catSheetBackdrop");
+  if ($("openCatSheetBtn")) $("openCatSheetBtn").addEventListener("click", function () { openCatSheet(); });
+  if ($("closeCatSheetBtn")) $("closeCatSheetBtn").addEventListener("click", function () { closeCatSheet(); });
+  if (catBd) catBd.addEventListener("click", function (ev) { if (ev.target === catBd) closeCatSheet(); });
+  if ($("catWizardBtn")) $("catWizardBtn").addEventListener("click", function () { closeCatSheet(); safe(function () { openWizard(0); }); });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && catBd && catBd.classList.contains("open")) closeCatSheet();
+  });
+  /* Flechas izquierda/derecha sobre la barra inferior: cambiar de categoría principal */
+  var bottomNav = $("bottomNav");
+  if (bottomNav) bottomNav.addEventListener("keydown", function (ev) {
+    if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+    var btns = Array.prototype.slice.call(bottomNav.querySelectorAll("[data-view]"));
+    var idx = -1;
+    btns.forEach(function (b, i) { if (b.classList.contains("active")) idx = i; });
+    if (idx === -1) idx = 0;
+    var next = btns[(idx + (ev.key === "ArrowRight" ? 1 : -1) + btns.length) % btns.length];
+    if (next) { switchView(next.getAttribute("data-view")); next.focus(); }
+  });
+  /* Enlace directo: #view-explosivos abre esa categoría al cargar/compartir */
+  var hashView = (location.hash || "").replace("#view-", "").replace("#", "");
+  if (hashView && VIEW_META[hashView] && hashView !== "mercado") switchView(hashView);
   var stg = $("sideToggle"); if (stg) stg.addEventListener("click", function () { $("sidebar").classList.toggle("collapsed"); });
   var jex = $("jumpExplBtn"); if (jex) jex.addEventListener("click", function () { switchView("explosivos"); });
 

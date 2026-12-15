@@ -813,18 +813,6 @@ function syncWatchlist(){
     });
   })).then(function(){ _watchSyncBusy=false; }).catch(function(){ _watchSyncBusy=false; });
 }
-function refreshTokenGenesis(){
-  var ts=(CFG.chainSnapshot&&CFG.chainSnapshot.tokens)||[], tb=$("tokensBody"); if(!tb) return;
-  ts.forEach(function(tk, idx){
-    rpc("token.genesis.info", [tk.id]).then(function(info){
-      if(!info) return;
-      var row=tb.rows[idx]; if(!row) return;
-      if(row.cells[3] && info.document_url){
-        row.cells[3].innerHTML=esc(tk.supply)+"<div><a href='"+esc(safeUrl(info.document_url))+"' target='_blank' rel='noopener'>doc ↗</a> · h"+fmtInt(info.height||0)+"</div>";
-      }
-    }).catch(function(){});
-  });
-}
 var _booted=false;
 function bootSubscriptions(){
   if(_booted) return; _booted=true;
@@ -845,7 +833,6 @@ function bootSubscriptions(){
       if(sh){ u._sh=sh; subscribeSh(sh,{label:"desbloqueo bloque "+fmtInt(u.block), kind:"vault", address:u.address}); }
     });
   });
-  refreshTokenGenesis();
   syncWatchlist();
   setInterval(syncWatchlist, 15000);
   setInterval(function(){
