@@ -3,232 +3,232 @@
 ![Version](https://img.shields.io/badge/version-4.0-2456a6)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
-![Platform](https://img.shields.io/badge/plataforma-Windows%20%7C%20Web-555555)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Web-555555)
 
-Panel de control en tiempo real para **$NEXA** (@NexaMoney · CoinGecko `nexacoin`) que integra mercado, liquidez, cadena, minería, desarrollo, comunidad y análisis multi-agente en una única interfaz rápida y responsive.
+A real-time control panel for **$NEXA** (@NexaMoney · CoinGecko `nexacoin`) that brings together market data, liquidity, chain activity, mining, development, community, and multi-agent analysis in a single fast, responsive interface.
 
-Los datos de mercado y cadena funcionan sin API keys. Las funciones de IA, voz y automatización son opcionales y se configuran localmente.
+Market and chain data work without API keys. AI, voice, and automation features are optional and configured locally.
 
 <p align="center">
-  <img src="docs/screenshots/desktop-mercado.png" alt="NexaTag Mega Dashboard en escritorio: precio en vivo, convertidor y gráfico" width="100%">
+  <img src="docs/screenshots/desktop-mercado.png" alt="NexaTag Mega Dashboard on desktop: live price, converter, and chart" width="100%">
 </p>
 
-## Índice
+## Contents
 
-- [Capturas](#capturas)
-- [Aspectos destacados](#aspectos-destacados)
-- [Inicio rápido](#inicio-rápido)
-- [Acceso para compartir](#acceso-para-compartir)
-- [Funciones por categoría](#funciones-por-categoría)
-- [Experiencia en escritorio y móvil](#experiencia-en-escritorio-y-móvil)
-- [Arquitectura y estructura](#arquitectura-y-estructura)
-- [Configuración y seguridad](#configuración-y-seguridad)
-- [Verificación para desarrollo](#verificación-para-desarrollo)
-- [Solución de problemas](#solución-de-problemas)
-- [Fuentes de datos](#fuentes-de-datos)
-- [Licencia y aviso](#licencia-y-aviso)
+- [Screenshots](#screenshots)
+- [Highlights](#highlights)
+- [Quick start](#quick-start)
+- [Sharing access](#sharing-access)
+- [Features by category](#features-by-category)
+- [Desktop and mobile experience](#desktop-and-mobile-experience)
+- [Architecture and structure](#architecture-and-structure)
+- [Configuration and security](#configuration-and-security)
+- [Development verification](#development-verification)
+- [Troubleshooting](#troubleshooting)
+- [Data sources](#data-sources)
+- [License and disclaimer](#license-and-disclaimer)
 
-## Capturas
+## Screenshots
 
-| Escritorio: Análisis de Expertos | Móvil: Mercado en vivo |
+| Desktop: Expert Analysis | Mobile: Live market |
 |---|---|
-| <img src="docs/screenshots/desktop-indicadores.png" alt="Vista de escritorio del Análisis de Expertos con el Consejo IA" width="100%"> | <img src="docs/screenshots/mobile-mercado.png" alt="Vista móvil del mercado con barra inferior de categorías" width="100%"> |
+| <img src="docs/screenshots/desktop-indicadores.png" alt="Desktop view of Expert Analysis with the AI Council" width="100%"> | <img src="docs/screenshots/mobile-mercado.png" alt="Mobile market view with the fixed bottom category bar" width="100%"> |
 
 <p align="center">
-  <strong>Móvil: todas las categorías agrupadas</strong><br>
-  <img src="docs/screenshots/mobile-categorias.png" alt="Hoja móvil con todas las categorías agrupadas por tema" width="360">
+  <strong>Mobile: all categories grouped by topic</strong><br>
+  <img src="docs/screenshots/mobile-categorias.png" alt="Mobile sheet showing all categories grouped by topic" width="360">
 </p>
 
-> En el móvil, el botón **«☰ Categorías»** es el primero de la izquierda y abre el panel completo, agrupado por tema.
+> On mobile, the **“☰ Categories”** button is first on the left and opens the full grouped category panel.
 
-## Aspectos destacados
+## Highlights
 
-- **Precio y gráfico en vivo:** MEXC WebSocket a 100 ms, TradingView Pro y modo propio «NexaTag Hitos & Velas» con hitos del proyecto.
-- **Señales de mercado:** indicadores explosivos, radar unificado, libro de órdenes, ballenas, flujos DEX/CEX e índice de fragilidad.
-- **Red Nexa completa:** explorador en vivo vía Rostrum, vaults y desbloqueos, rich list, watchlist propia, minería y emisión.
-- **Análisis de Expertos:** Consejo IA de seis voces, Oráculo, matriz multi-temporalidad e historial de predicciones contrastado con el precio real.
-- **Proyecto y comunidad:** actividad de GitLab, foros, noticias, YouTube y redes sociales con verificación periódica.
-- **Alertas y rutina diaria:** conexión de Telegram, Discord y WhatsApp, resumen horario y rutina diaria con análisis, arte y audio.
-- **Responsive:** sidebar segmentada en escritorio y barra inferior fija con hoja de categorías en móvil.
-- **Privacidad local:** credenciales y memoria en `data_nexatag/`, excluida del repositorio mediante `.gitignore`.
+- **Live price and charts:** MEXC WebSocket at 100 ms, TradingView Pro, and the built-in “NexaTag Milestones & Candles” mode with project milestones.
+- **Market signals:** explosive indicators, unified radar, order book, whales, DEX/CEX flows, and a fragility index.
+- **Full Nexa network coverage:** live explorer via Rostrum, vaults and unlocks, rich list, personal address watchlist, mining, and issuance.
+- **Expert Analysis:** six-voice AI Council, the Oracle, multi-timeframe matrix, and prediction history benchmarked against the real price.
+- **Project and community:** GitLab activity, forums, news, YouTube, and social media with periodic checks.
+- **Alerts and daily routine:** Telegram, Discord, and WhatsApp connections, hourly summaries, and a daily routine with analysis, artwork, and audio.
+- **Responsive design:** segmented desktop sidebar and fixed bottom bar with a grouped category sheet on mobile.
+- **Local privacy:** credentials and memory stay in `data_nexatag/`, excluded from the repository via `.gitignore`.
 
-## Inicio rápido
+## Quick start
 
-### Requisitos
+### Requirements
 
 - Windows 10/11.
-- Python 3.11 o superior.
-- Navegador moderno con acceso a Internet.
-- Opcional: Node.js, solo para comprobaciones de sintaxis durante el desarrollo.
-- Opcional: `cloudflared`, únicamente para compartir la versión completa mediante túnel.
+- Python 3.11 or later.
+- A modern browser with Internet access.
+- Optional: Node.js, only for syntax checks during development.
+- Optional: `cloudflared`, only for sharing the full version through a tunnel.
 
-### Opción recomendada: servidor local completo
+### Recommended option: full local server
 
-1. Clona o descarga el repositorio.
-2. Haz doble clic en `ABRIR-DASHBOARD.bat`.
-3. El lanzador reinicia cualquier proceso anterior en el puerto `8765`, inicia `server.py` y abre el dashboard en `http://127.0.0.1:8765/index.html`.
+1. Clone or download the repository.
+2. Double-click `ABRIR-DASHBOARD.bat`.
+3. The launcher restarts any previous process on port `8765`, starts `server.py`, and opens the dashboard at `http://127.0.0.1:8765/index.html`.
 
-El servidor escucha únicamente en `127.0.0.1`. Además de servir la interfaz, actúa como proxy local y habilita las funciones de IA, memoria, voz, tracker de desarrollo y rutina diaria.
+The server listens only on `127.0.0.1`. In addition to serving the interface, it acts as a local proxy and enables AI features, memory, voice, the development tracker, and the daily routine.
 
-Comprobación rápida:
+Quick health check:
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8765/api/health
 ```
 
-Respuesta esperada:
+Expected response:
 
 ```json
 {"ok": true, "proxy": true, "version": "4.0"}
 ```
 
-### Inicio manual
+### Manual start
 
 ```powershell
 python server.py
 ```
 
-Después abre `http://127.0.0.1:8765/index.html`.
+Then open `http://127.0.0.1:8765/index.html`.
 
-### Solo frontend
+### Frontend only
 
-También puedes abrir `index.html` directamente. En ese modo continúan el gráfico, los WebSockets públicos y varias fuentes directas, pero no estarán disponibles el proxy local, el Consejo IA con claves propias, la memoria del servidor, la voz neural ni la rutina diaria.
+You can also open `index.html` directly. In that mode, charts, public WebSockets, and several direct sources still work, but the local proxy, AI Council with your own keys, server memory, neural voice, and daily routine are unavailable.
 
-## Acceso para compartir
+## Sharing access
 
-### Enlace público fijo
+### Fixed public link
 
 - **GitHub Pages:** <https://goanarchy.github.io/NEXA-Mega-Dashboard/>
-- URL estable y sin instalación para consultar la versión pública.
-- Modo directo: mercado, cadena, indicadores y redes en vivo.
-- Sin servidor local no incluye claves personales, memoria compartida ni rutina diaria.
+- Stable URL with no installation required for the public version.
+- Direct mode: live market, chain, indicators, and social data.
+- Without a local server, it does not include personal keys, shared memory, or the daily routine.
 
-### Enlace completo mediante Cloudflare Tunnel
+### Full link via Cloudflare Tunnel
 
-1. Haz doble clic en `COMPARTIR-DASHBOARD.bat`.
-2. Copia la URL `https://….trycloudflare.com` generada.
-3. Envía el enlace únicamente a personas de confianza.
+1. Double-click `COMPARTIR-DASHBOARD.bat`.
+2. Copy the generated `https://….trycloudflare.com` URL.
+3. Send the link only to people you trust.
 
-Este modo ejecuta el servidor en tu PC y conserva proxy, IA, voz, memoria y rutina diaria. La URL cambia en cada ejecución, el equipo debe permanecer encendido y no debe publicarse. Para cerrar el acceso, detén `cloudflared` o vuelve a iniciar el dashboard con `ABRIR-DASHBOARD.bat`.
+This mode runs the server on your PC and keeps the proxy, AI, voice, memory, and daily routine available. The URL changes on every run, your computer must stay on, and the link must not be published. To close access, stop `cloudflared` or restart the dashboard with `ABRIR-DASHBOARD.bat`.
 
-## Funciones por categoría
+## Features by category
 
-### Mercado y señales
+### Market and signals
 
-| Categoría | Contenido |
+| Category | Contents |
 |---|---|
-| **Mercado y gráfico** | Precio tick a tick, cambios 1 h–1 Y, capitalización, FDV, oferta, ATH/ATL, convertidor NEXA ⇄ USD con impacto sobre el libro, TradingView `MEXC:NEXAUSDT`, modo Hitos & Velas y calculadora privada de posición. |
-| **Explosivos en vivo** | Termómetro de explosión temprana 0–100, seguimiento de contratos P2ST y HODL Vaults vía Rostrum WSS, y radar segundo a segundo de transferencias, swaps, anomalías, ballenas, GitLab y foro. |
-| **Indicadores y Consejo IA** | **Análisis de Expertos** con Consejo IA, Oráculo, Matriz Multi-Temporalidad e historial de predicciones; debajo, suite técnica de 12 indicadores y gráfico con precio, EMA, Bollinger y SuperTrend. |
+| **Market & Chart** | Tick-by-tick price, 1 h–1 Y changes, market cap, FDV, supply, ATH/ATL, NEXA ⇄ USD converter with order-book impact, TradingView `MEXC:NEXAUSDT`, Milestones & Candles mode, and a private position calculator. |
+| **Live Explosive Indicators** | Early-explosion thermometer from 0–100, live tracking of P2ST contracts and HODL Vaults via Rostrum WSS, and a second-by-second radar for transfers, swaps, anomalies, whales, GitLab, and forum activity. |
+| **Indicators & AI Council** | **Expert Analysis** with the AI Council, the Oracle, the Multi-Timeframe Matrix, and prediction history; below it, a 12-indicator technical suite and a chart with price, EMA, Bollinger Bands, and SuperTrend. |
 
-#### Análisis de Expertos
+#### Expert Analysis
 
-Incluye:
+Includes:
 
-- Consejo IA de seis participantes con memoria histórica.
-- Oráculo, con síntesis final tras las seis voces.
-- Semáforos de corto, medio y largo plazo.
-- Predicción a siete días y lectura por voz.
-- Historial de predicciones frente al precio real, con puntuación y curva de seguimiento.
+- A six-member AI Council with historical memory.
+- The Oracle, providing the final synthesis after the six voices.
+- Short-, medium-, and long-term signals.
+- Seven-day prediction with spoken readback.
+- Prediction history versus the real price, with scoring and a tracking curve.
 
-La suite técnica incluye TTM Squeeze, CVD, SuperTrend, ADX, StochRSI, RSI y divergencias, Z-Score/RVOL, OBV, MACD, Bollinger %B, ATR % y VWAP.
+The technical suite includes TTM Squeeze, CVD, SuperTrend, ADX, StochRSI, RSI and divergences, Z-Score/RVOL, OBV, MACD, Bollinger %B, ATR %, and VWAP.
 
-### Liquidez y riesgo
+### Liquidity and risk
 
-| Categoría | Contenido |
+| Category | Contents |
 |---|---|
-| **Libro y ballenas** | Profundidad de MEXC, calculadora de slippage, cinta de operaciones agresoras, comparador entre exchanges y flujos CEX en vivo desde wallets etiquetadas. |
-| **Fragilidad** | Índice 0–100 con spread, profundidad ±2 %, rotación, días para mover el 1 % de la oferta y slippage estimado para operaciones de referencia. |
+| **Order Book & Whales** | MEXC depth, slippage calculator, aggressor tape, exchange comparator, and live CEX flows from labeled wallets. |
+| **Fragility** | A 0–100 index combining spread, ±2% depth, turnover, days to rotate 1% of supply, and estimated slippage for reference trade sizes. |
 
-### Red Nexa
+### Nexa network
 
-| Categoría | Contenido |
+| Category | Contents |
 |---|---|
-| **Cadena y vaults** | Altura, dificultad, hashrate y chainwork; bloques recientes, desbloqueos de HODL Vaults, rich list en vivo y watchlist propia de direcciones. |
-| **Minería y emisión** | Recompensa por bloque leída del coinbase, emisión diaria, presión minera frente al volumen, hashrate/dificultad, pools recientes y eras de halving. |
-| **Eventos y cuentas atrás** | Historia verificada y próximos hitos con cuenta regresiva: roadmap, desbloqueos on-chain y hallazgos de la investigación diaria del servidor. |
+| **Chain & Vaults** | Height, difficulty, hashrate, and chainwork; recent blocks, HODL Vault unlocks, live rich list, and a personal address watchlist. |
+| **Mining & Issuance** | Block reward read from the coinbase, daily issuance, mining pressure versus volume, hashrate/difficulty, recent pools, and halving eras. |
+| **Events & Countdowns** | Verified history and upcoming milestones with live countdowns: roadmap, on-chain unlocks, and findings from the server’s daily research. |
 
-### Proyecto, comunidad y avisos
+### Project, community, and alerts
 
-| Categoría | Contenido |
+| Category | Contents |
 |---|---|
-| **Redes sociales** | YouTube oficial, Google News, Foro Discourse, Telegram/Reddit públicos y sentimiento de CoinGecko/CMC. |
-| **Desarrollo en vivo** | Actividad de los repositorios `nexa/*`, `wallywallet/*` y VotePeer en GitLab, con verificación horaria y alertas de nuevos commits o releases. |
-| **Grupo y alertas** | Configuración centralizada de Telegram, Discord y WhatsApp; reglas de precio, resumen horario, rutina diaria y estado de fuentes. |
-| **Guía paso a paso** | Wizard interactivo para familiarizarse con las principales secciones. |
+| **Social Media** | Official YouTube, Google News, the Discourse forum, public Telegram/Reddit, and CoinGecko/CMC sentiment. |
+| **Live Development** | Activity from the `nexa/*`, `wallywallet/*`, and VotePeer repositories on GitLab, with hourly checks and alerts for new commits or releases. |
+| **Group & Alerts** | Centralized Telegram, Discord, and WhatsApp configuration; price rules, hourly summaries, daily routine, and source status. |
+| **Step-by-Step Guide** | Interactive wizard for getting familiar with the main sections. |
 
-## Experiencia en escritorio y móvil
+## Desktop and mobile experience
 
-### Escritorio
+### Desktop
 
-El panel lateral está segmentado en cinco grupos:
+The side panel is segmented into five groups:
 
-1. Mercado y señales.
-2. Liquidez y riesgo.
-3. Red Nexa.
-4. Proyecto y comunidad.
-5. Avisos y ayuda.
+1. Market and signals.
+2. Liquidity and risk.
+3. Nexa network.
+4. Project and community.
+5. Alerts and help.
 
-### Móvil
+### Mobile
 
-- Barra inferior fija y siempre visible: **Categorías · Mercado · Explosivos · Indicadores · Cadena**.
-- Botón «☰ Categorías» en primer lugar, a la izquierda.
-- Hoja inferior con las once categorías agrupadas, descripción breve y estado activo destacado.
-- Píldora superior con la categoría actual.
-- Al cambiar de categoría, la vista vuelve arriba para evitar perder el contexto.
-- Enlaces directos por hash, por ejemplo `#view-cadena` o `#view-indicadores`.
-- Tablas con scroll propio, formularios de una columna y objetivos táctiles ampliados.
+- Fixed, always-visible bottom bar: **Categories · Market · Explosive · Indicators · Chain**.
+- The “☰ Categories” button is first, on the left.
+- Bottom sheet with all eleven categories grouped, a short description, and the active state highlighted.
+- Top pill showing the current category.
+- Switching categories scrolls back to the top so context is never lost.
+- Direct hash links, for example `#view-cadena` or `#view-indicadores`.
+- Tables with their own scroll areas, single-column forms, and enlarged touch targets.
 
-## Arquitectura y estructura
+## Architecture and structure
 
 ```text
-MEXC · Rostrum · CoinGecko/CMC · GitLab · Foro · RSS
+MEXC · Rostrum · CoinGecko/CMC · GitLab · Forum · RSS
                          │
               ┌──────────▼──────────┐
               │      server.py       │
-              │ Proxy local · IA ·   │
-              │ Memoria · TTS ·      │
-              │ Watchers 24/7        │
+              │ Local proxy · AI ·   │
+              │ Memory · TTS ·       │
+              │ 24/7 watchers        │
               └──────────┬──────────┘
                          │
               ┌──────────▼──────────┐
-              │    Navegador / UI    │
-              │ Mercado · Cadena ·   │
-              │ Análisis · Alertas   │
+              │    Browser / UI      │
+              │ Market · Chain ·     │
+              │ Analysis · Alerts    │
               └─────────────────────┘
 ```
 
 ```text
 .
-├── index.html                 Interfaz principal y todas las vistas
+├── index.html                 Main interface and all views
 ├── css/
-│   └── styles.css             Tema visual y diseño responsive
+│   └── styles.css             Visual theme and responsive design
 ├── js/
-│   ├── app.js                 Mercado, gráficos, indicadores y Consejo IA
-│   ├── livechain.js           Rostrum WSS, radar y seguimiento de contratos
-│   ├── config.js              Datos verificados, contratos y enlaces oficiales
-│   └── bg-worker.js           Worker para mantener activo el escaneo
-├── assets/avatars/            Avatares del Consejo IA y del Oráculo
-├── docs/screenshots/          Capturas utilizadas en esta documentación
-├── server.py                  Servidor local, proxy, IA, TTS y tareas periódicas
-├── daily_engine.py            Rutina diaria: análisis, arte y audio
-├── ABRIR-DASHBOARD.bat        Lanzador local recomendado
-├── COMPARTIR-DASHBOARD.bat    Lanzador del túnel de Cloudflare
-├── COMPARTIR.ps1              Lógica de configuración del túnel
-├── push_to_github.bat         Publicación en GitHub
-└── data_nexatag/              Datos locales y credenciales (no versionado)
+│   ├── app.js                 Market, charts, indicators, and AI Council
+│   ├── livechain.js           Rostrum WSS, radar, and contract tracking
+│   ├── config.js              Verified data, contracts, and official links
+│   └── bg-worker.js           Worker that keeps background scanning alive
+├── assets/avatars/            AI Council and Oracle avatars
+├── docs/screenshots/          Screenshots used in this documentation
+├── server.py                  Local server, proxy, AI, TTS, and scheduled tasks
+├── daily_engine.py            Daily routine: analysis, artwork, and audio
+├── ABRIR-DASHBOARD.bat        Recommended local launcher
+├── COMPARTIR-DASHBOARD.bat    Cloudflare Tunnel launcher
+├── COMPARTIR.ps1              Tunnel configuration logic
+├── push_to_github.bat         GitHub publishing helper
+└── data_nexatag/              Local data and credentials (not versioned)
 ```
 
-## Configuración y seguridad
+## Configuration and security
 
-- Las claves de IA y los tokens de mensajería se guardan solo en `data_nexatag/` en tu máquina.
-- La carpeta `data_nexatag/` está excluida por `.gitignore`; aun así, no debe compartirse ni capturarse en imágenes.
-- El servidor local escucha en `127.0.0.1:8765` y solo acepta el origen exacto autorizado para el túnel cuando se activa.
-- Los secretos se muestran enmascarados en la interfaz.
-- El enlace público de GitHub Pages no utiliza tu servidor ni tus credenciales.
-- El enlace de Cloudflare es temporal y debe tratarse como privado.
+- AI keys and messaging tokens are stored only in `data_nexatag/` on your machine.
+- The `data_nexatag/` folder is excluded by `.gitignore`; even so, it must never be shared or shown in screenshots.
+- The local server listens on `127.0.0.1:8765` and accepts only the exact authorized origin when the tunnel is enabled.
+- Secrets are displayed masked in the interface.
+- The public GitHub Pages link does not use your server or your credentials.
+- The Cloudflare link is temporary and must be treated as private.
 
-## Verificación para desarrollo
+## Development verification
 
 ### Python
 
@@ -245,36 +245,36 @@ node --check js/config.js
 node --check js/bg-worker.js
 ```
 
-### Servidor local
+### Local server
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8765/api/health
 ```
 
-Debe responder con `"ok": true` y `"version": "4.0"`.
+It should respond with `"ok": true` and `"version": "4.0"`.
 
-## Solución de problemas
+## Troubleshooting
 
-| Problema | Acción recomendada |
+| Problem | Recommended action |
 |---|---|
-| El puerto 8765 ya está en uso | Cierra el dashboard anterior o vuelve a ejecutar `ABRIR-DASHBOARD.bat`, que reinicia el servidor. |
-| La página abre sin proxy | Ábrela desde `http://127.0.0.1:8765`, no como archivo local independiente. |
-| El Consejo IA no responde | Configura una clave opcional en la propia interfaz y comprueba la conexión del proveedor. |
-| La voz neural no suena | Revisa el estado del servidor y el endpoint `/api/health`. |
-| El túnel no genera enlace | Instala `cloudflared` y vuelve a ejecutar `COMPARTIR-DASHBOARD.bat`. |
-| Una categoría abre a media página | Debe volver arriba automáticamente; recarga y comprueba que estés usando la última versión. |
+| Port 8765 is already in use | Close the previous dashboard or run `ABRIR-DASHBOARD.bat` again, which restarts the server. |
+| The page opens without the proxy | Open it from `http://127.0.0.1:8765`, not as a standalone local file. |
+| The AI Council does not respond | Configure an optional key in the interface and check the provider connection. |
+| Neural voice makes no sound | Check the server status and the `/api/health` endpoint. |
+| The tunnel does not generate a link | Install `cloudflared` and run `COMPARTIR-DASHBOARD.bat` again. |
+| A category opens halfway down the page | It should scroll to the top automatically; reload and make sure you are using the latest version. |
 
-## Fuentes de datos
+## Data sources
 
-- **Mercado:** MEXC Spot/WebSocket, CoinGecko y CoinMarketCap.
-- **Cadena y contratos:** Rostrum WSS y el protocolo Nexa.
-- **Gráficos:** TradingView y Lightweight Charts.
-- **Desarrollo:** GitLab.
-- **Comunidad y noticias:** Foro Discourse, Google News, YouTube RSS, Telegram y Reddit públicos.
-- **IA y voz:** proveedores opcionales configurados localmente por el usuario.
+- **Market:** MEXC Spot/WebSocket, CoinGecko, and CoinMarketCap.
+- **Chain and contracts:** Rostrum WSS and the Nexa protocol.
+- **Charts:** TradingView and Lightweight Charts.
+- **Development:** GitLab.
+- **Community and news:** Discourse forum, Google News, YouTube RSS, and public Telegram and Reddit.
+- **AI and voice:** optional providers configured locally by the user.
 
-## Licencia y aviso
+## License and disclaimer
 
-Distribuido bajo la licencia [MIT](LICENSE).
+Distributed under the [MIT](LICENSE) license.
 
-Esto no es asesoría financiera ni una garantía de precio. Los análisis automatizados pueden contener errores y deben contrastarse con fuentes primarias antes de tomar cualquier decisión.
+This is not financial advice or a price guarantee. Automated analysis can contain errors and should be checked against primary sources before making any decision.
