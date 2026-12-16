@@ -9,9 +9,13 @@ A real-time control panel for **$NEXA** (@NexaMoney · CoinGecko `nexacoin`) tha
 
 Market and chain data work without API keys. AI, voice, and automation features are optional and configured locally.
 
-<p align="center">
-  <img src="docs/screenshots/desktop-mercado.png" alt="NexaTag Mega Dashboard on desktop: live price, converter, and chart" width="100%">
-</p>
+## 📸 Preview
+
+| Live Market, Order-Book Converter & Chart | 6-Agent AI Council & Multi-Timeframe Signals |
+| :---: | :---: |
+| ![NexaTag Live Market Dashboard](docs/screenshots/desktop-mercado.png) | ![NexaTag AI Council Analysis](docs/screenshots/desktop-indicadores.png) |
+
+*Real-time $NEXA market terminal (100 ms MEXC WebSocket, Rostrum chain feed, and order-book impact converter) alongside the 6-voice AI Council synthesis view.*
 
 ## Contents
 
